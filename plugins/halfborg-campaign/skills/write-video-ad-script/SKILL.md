@@ -41,8 +41,13 @@ identity-reference gaps between the approved script and the render.
   duration cap, and the prompt's whole shape depends on whether the model is
   single-take or multi-shot. Settle this once, here, before writing anything.
   Default to `generate-video`'s default,
-  `bytedance/seedance-2.0/reference-to-video` (multi-shot, 15-second cap, takes
-  identity references rather than a start frame), and say that you have.
+  `meta/muse-video-2/reference-to-video` (720p, **single-take**, 30-second cap,
+  takes identity references rather than a start frame, always generates sound),
+  and say that you have. Target `bytedance/seedance-2.6/reference-to-video`
+  instead (multi-shot, 30-second cap, up to 4K) when the deliverable asks for
+  1080p or 4K, when the brand wants the clip silent, or when the ad needs cuts
+  inside one generation. Say which, and why: Seedance costs several times more
+  per second.
 - **The brand pack** (`brands/<id>/pack.yaml`), but only if the concept's Voice is
   Yes. Resolve `<id>` from `campaign.brand` in `campaigns/<slug>/system/manifest.yaml`
   rather than asking (`${CLAUDE_PLUGIN_ROOT}/schema/campaign-structure.md` section 1.1).
@@ -93,7 +98,9 @@ CTA / destination: [from the concept]
 the target model you settled on above. Older tools generate roughly 5 to 8
 seconds per prompt and cannot cut, so each shot is its own segment. Current
 multi-shot models generate a whole sequence, cuts included, in one prompt:
-Seedance 2.0 runs to 15 seconds.
+Seedance 2.6 runs to 30 seconds. Muse Video 2 also runs to 30 seconds but should
+be written as one continuous take: move the camera and the subject rather than
+cutting. On Muse, put any dialogue in quotes with the speaker named.
 
 Write the ad as **one segment** whenever it fits under the cap. Split it only
 when it does not, and split at a beat boundary, never mid-thought. Two segments

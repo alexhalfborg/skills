@@ -16,10 +16,11 @@ engine:
 # Which model each render skill reaches for when the invocation does not name one.
 # Ids are passed to the fal MCP verbatim — see https://fal.ai/models.
 media:
-  image_model: fal-ai/nano-banana-2
-  video_model: bytedance/seedance-2.0/reference-to-video
-  lockup_model: fal-ai/nano-banana-pro/edit  # must be edit-capable: reference image + prompt. Pro for typography
-  reference_model: fal-ai/nano-banana-2/edit  # prepare-reference-kit identity stills; must be edit-capable
+  image_model: google/nano-banana-3
+  video_model: meta/muse-video-2/reference-to-video  # 720p clips, the everyday default
+  hires_video_model: bytedance/seedance-2.6/reference-to-video  # 1080p / 4K, or clips needing reference videos or an end frame
+  lockup_model: google/nano-banana-3/edit  # must be edit-capable: reference image + prompt. Strong on headline type
+  reference_model: google/nano-banana-3/edit  # prepare-reference-kit identity stills; must be edit-capable
 
 cost:
   currency: USD

@@ -2,12 +2,12 @@
 name: generate-image
 description: >-
   Generate a real image from an image prompt using the fal.ai MCP server (default model
-  fal-ai/nano-banana-2), then download it into the campaign's media folder. Use whenever
+  google/nano-banana-3), then download it into the campaign's media folder. Use whenever
   the user has an image prompt in hand and asks to actually render it: "generate an image",
   "render this prompt", "make an image from this prompt", "turn this prompt into an image",
   "use fal to generate", "create the visual for [AD-ID]". Takes a text prompt (plus optional
   model, aspect ratio, number of images, seed, and reference image URLs for nano-banana edits),
-  calls the fal MCP (search_models / get_model_schema / run_model / get_pricing), GATES on user
+  calls the fal MCP (search_models / get_model_schema / run_model / estimate_cost), GATES on user
   approval — always showing the prompt, model, settings and estimated cost first and offering the
   choice to render it here or by hand — then saves the
   returned image(s) to campaigns/<slug>/media/<deliverable-id>/ with a versioned grammar-compliant
@@ -32,8 +32,8 @@ and estimated cost go to the user first, and they choose whether you render it o
 Rendering spends real money against their key, so the same hand-back block the offline path produces is
 always on offer — the difference is that offline it is the only option, and online it is a choice.
 
-Default model: **`fal-ai/nano-banana-2`** (image-conditioned edits supported via
-`fal-ai/nano-banana-2/edit`).
+Default model: **`google/nano-banana-3`** (image-conditioned edits supported via
+`google/nano-banana-3/edit`).
 Everything below is overridable per run. **Every campaign image lands in
 `campaigns/<slug>/media/<deliverable-id>/`** with a versioned filename per
 `${CLAUDE_PLUGIN_ROOT}/schema/campaign-structure.md` (that spec wins over any path shorthand here). The image's
@@ -50,7 +50,8 @@ to once through `/mcp`. There is no key. When connected it exposes:
 - `mcp__fal-ai__search_models` — find models by keyword
 - `mcp__fal-ai__get_model_schema` — the exact input parameters for a model
 - `mcp__fal-ai__run_model` — run a model and return result(s)
-- `mcp__fal-ai__get_pricing` — a model's cost
+- `mcp__fal-ai__estimate_cost` — what one exact request will cost
+- `mcp__fal-ai__get_pricing` — a model's per-unit rate, the fallback when there is no estimate
 
 Before doing anything, confirm those `mcp__fal-ai__*` tools are actually available.
 
@@ -85,13 +86,20 @@ Required:
   with `write-generation-prompt` first). Do not write the creative prompt yourself here.
 
 Optional (use sensible defaults, confirm only if ambiguous):
-- **model** — precedence: what the user named for this run, else `media.image_model` in the workspace `engine.yaml`, else `fal-ai/nano-banana-2`. `engine.yaml` is a dial, not a gate: if it is
+- **model** — precedence: what the user named for this run, else `media.image_model` in the workspace `engine.yaml`, else `google/nano-banana-3`. `engine.yaml` is a dial, not a gate: if it is
   missing, unreadable, or has no `media.image_model`, fall back **silently** and render anyway. Never
   mention the file or ask the user to create one.
 - **aspect ratio / image size** — e.g. `1:1`, `4:5`, `9:16`, `16:9`. Map to whatever the model's
   schema expects (see step 3). Default to what the prompt implies, else the model default.
-- **number of images** — default **1**. Only batch when asked (cost is per image).
+- **number of images** — default **1**. Only batch when asked (each extra picture adds to the cost).
 - **seed** — pass through if the user wants reproducibility.
+- **resolution** — the model default unless the use needs more. On Nano Banana 3 the choices are
+  `1K` / `2K` / `4K` / `8K`; there is no `0.5K`. Higher resolution costs more.
+- **transparent background** — Nano Banana 3 takes `background: transparent` for a cut-out (a
+  product on nothing, an element to lay over something else). Use it only when the caller asks.
+- **mask** — `google/nano-banana-3/edit` takes `mask_url` for a local edit: a lossless black-and-white
+  PNG the same size as the first reference picture, where white may change and black stays. Pass it
+  through when the caller supplies one; never draw one yourself.
 - **reference image URL(s)** — nano-banana supports image-conditioned edits; pass these through
   when the user provides source/reference images. **They are an ordered list, and the order is the
   only thing binding a picture to the prompt:** the first is `#Image1`, the second `#Image2`. Take
@@ -108,7 +116,10 @@ names it expects (they differ between models — `prompt`, `image_size` vs `aspe
 - If the model id is not found, call `search_models` (e.g. "nano banana", or the user's intent
   like "text to image"), pick the closest current model, and **tell the user what you
   substituted** and why.
-- Optionally call `get_pricing` so you can report an estimated cost before spending.
+- Price the run before the gate. Call `estimate_cost` with the exact input you will send: Nano
+  Banana 3 is billed by tokens, not per picture, so its `get_pricing` rate (an opaque `1 unit`) cannot
+  be turned into a figure. If `estimate_cost` is not available or returns nothing, fall back to
+  `get_pricing`, and use it only when it gives a per-image rate.
 
 ## 4. GATE — say what it costs, show what gets sent, let them choose
 
@@ -125,7 +136,7 @@ substitutes for the other.
 what shape, and what it will cost. This is what they decide on, and for most runs it is all they
 will read.
 
-> I will make one square picture of the serum bottle on wet stone. About $0.04.
+> I will make one square picture of the serum bottle on wet stone. About $0.05.
 
 Say the count as a count ("one picture", "three pictures"), the shape as a shape ("square",
 "portrait", "vertical, for reels") and the money as money. Name no setting here.
@@ -137,7 +148,7 @@ unabbreviated:
   the model. Never a summary, never a tidied version, never a description of it. This is the text
   they are approving;
 - the **model id** exactly as it will be sent, on its own line. Gloss it in plain words beside it if
-  you like ("Nano Banana 2"); never replace it with the gloss, because the id is what gets billed;
+  you like ("Nano Banana 3"); never replace it with the gloss, because the id is what gets billed;
 - the **settings**, as plain labels and real values — `Size: square (1:1)`, `Pictures: 1`,
   `Starting point: 51823` (omit the line entirely when you are not setting a seed). Show every value
   that will actually be sent. Plain labels, never the raw parameter names;
@@ -147,8 +158,9 @@ unabbreviated:
   cited, stop and say so.** Never reorder, de-duplicate, or pad the list to make a mismatch go away —
   a wrong binding renders silently and costs the same as a right one. Hand it back to the caller to
   fix. (One reference needs no check, and the `image-to-video` shape has no handles at all.);
-- the **estimated cost**: the figure, the word "estimate", and how you got there
-  (`get_pricing` × number of pictures). If pricing failed, say so and invent no number.
+- the **estimated cost**: the figure, the word "estimate", and how you got there (fal's estimate
+  for this exact request, or a per-image rate × number of pictures). If pricing failed, say so and
+  invent no number.
 
 The receipt is not decoration and it does not shrink. It exists because the user is agreeing to one
 specific piece of text being sent and one specific amount being spent, and neither is knowable from a
@@ -273,8 +285,8 @@ a menu.
   up. This is the same rule as "render, never invent", applied to the inputs.
 - **Never fabricate URLs or paths.** Report only what `run_model` actually returned and what you
   actually saved. If the MCP is down, produce no image and say so.
-- **Lean by default.** One image, `fal-ai/nano-banana-2`, unless the user asks for more or a
-  different model. Cost is per image.
+- **Lean by default.** One image, `google/nano-banana-3`, at its default resolution, unless the user
+  asks for more or a different model. Every extra picture and every step up in resolution costs more.
 - **Verify the schema before running.** Always `get_model_schema` so parameter names are exact.
 - **One home, versioned names.** Every campaign image → `campaigns/<slug>/media/<deliverable-id>/`
   with a grammar-compliant `-v<NN>` filename; role is a filename token, status lives in the log.

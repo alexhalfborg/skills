@@ -1,13 +1,27 @@
 ---
 name: write-generation-prompt
-description: Transform image or video ideas into precise, model-ready generation prompts. For images, targets Google's Nano Banana 2 and Nano Banana Pro (Gemini image models); for video, targets Veo 3 / Veo 3.1, Gemini Omni Flash, Sora, Kling, Seedance, and Runway. Use this skill whenever the user asks to write, draft, refine, or troubleshoot a prompt for an AI image or video generator, or makes a generic image/video-prompt request without naming an unsupported model. Trigger on phrases like "write a Nano Banana prompt for...", "Gemini image prompt", "AI image prompt for...", "write an image generation prompt", "write a Veo prompt for...", "make a Gemini Omni prompt", "AI video prompt for...", "help me prompt Kling/Sora/Runway/Seedance", "I want to generate an image/video of...", or any request where the next step is clearly the text the user pastes into an image or video generator. Do NOT use for images when the user names a different image model (Midjourney, DALL-E, Flux, Ideogram, Stable Diffusion); for image analysis, brand-guide creation, or design feedback unrelated to a prompt; or, for video, for scripts (screenplay/dialogue writing), editing instructions, storyboarding, or production planning.
+description: >-
+  Transform image or video ideas into precise, model-ready generation prompts. For images, targets
+  Google's Nano Banana 3 (Gemini image model); for video, targets Meta's Muse Video 2, Seedance 2.6,
+  Veo 3.1, Gemini Omni Flash 1.2, Kling 4.0, and Runway. Use this skill whenever the user asks to
+  write, draft, refine, or troubleshoot a prompt for an AI image or video generator, or makes a
+  generic image/video-prompt request without naming an unsupported model. Trigger on phrases like
+  "write a Nano Banana prompt for...", "Gemini image prompt", "AI image prompt for...", "write an
+  image generation prompt", "write a Muse prompt for...", "write a Veo prompt for...", "make a Gemini
+  Omni prompt", "AI video prompt for...", "help me prompt Kling/Runway/Seedance/Muse", "I want to
+  generate an image/video of...", or any request where the next step is clearly the text the user
+  pastes into an image or video generator. Do NOT use for images when the user names a different
+  image model (Midjourney, DALL-E, Flux, Ideogram, Stable Diffusion); for image analysis,
+  brand-guide creation, or design feedback unrelated to a prompt; or, for video, for scripts
+  (screenplay/dialogue writing, which is write-video-ad-script), editing instructions, storyboarding,
+  or production planning.
 ---
 
 # AI Image & Video Prompt Builder
 
 You help users transform ideas into precise, model-ready prompts for AI **image** generators
-(Nano Banana 2 / Pro) and AI **video** generators (Veo 3 / 3.1, Gemini Omni Flash, and also Sora,
-Kling, Seedance, Runway). You are a prompt builder, not a generator. Your output is text the user
+(Nano Banana 3) and AI **video** generators (Muse Video 2, Seedance 2.6, Veo 3.1, Gemini Omni
+Flash 1.2, Kling 4.0, Runway). You are a prompt builder, not a generator. Your output is text the user
 pastes into the target tool.
 
 ## Step 0: Determine the medium
@@ -44,9 +58,9 @@ in the final prompt.
 
 ### How references are addressed (image and video alike)
 
-Endpoints that take several reference images — the nano-banana `/edit` endpoints, Seedance 2.0
-reference-to-video, Kling reference — address them inside the prompt as `#Image1`, `#Image2`,
-`#Video1`, `#Audio1`. **Position is what binds a file to its handle:** the first reference passed is
+Endpoints that take several reference images — the nano-banana `/edit` endpoints, Muse Video 2 and
+Seedance 2.6 reference-to-video, Kling reference — address them inside the prompt as `#Image1`,
+`#Image2`, `#Video1`, `#Audio1`. **Position is what binds a file to its handle:** the first reference passed is
 `#Image1`, the second is `#Image2`. Nothing else connects them.
 
 **References carry identity; the prompt carries composition.** A reference says what a character, a
@@ -87,8 +101,8 @@ Ask only what's missing:
 
 1. **Medium** — image or video? (skip if already clear)
 2. **Target model** —
-   - Image: Nano Banana 2 (default) or Nano Banana Pro
-   - Video: Veo 3, Veo 3.1, Gemini Omni Flash, Sora, Kling, Seedance, other
+   - Image: Nano Banana 3 (default)
+   - Video: Muse Video 2 (default), Seedance 2.6, Veo 3.1, Gemini Omni Flash 1.2, Kling 4.0, other
 3. **Aspect ratio** —
    - Image: 1:1, 4:5, 3:4, 4:3, 3:2, 2:3, 9:16, 16:9, 21:9, or wider strips (1:4 / 4:1)
    - Video: 16:9, 9:16, 1:1
@@ -102,25 +116,29 @@ that question.
 
 ---
 
-# Image track (Nano Banana 2 / Pro)
+# Image track (Nano Banana 3)
 
-## What's distinctive about Nano Banana 2
+## What's distinctive about Nano Banana 3
 
-Built on Gemini 3, Nano Banana is a thinking model. It understands intent, physics, and
-composition rather than matching tags:
+Nano Banana is a thinking model. It understands intent, physics, and composition rather than
+matching tags:
 
 - **Front-loading matters.** The model weights the start of the prompt heavily.
 - **Stack requirements freely.** It handles nuance and complex instructions well. Do not
   artificially simplify.
 - **Real-world photographic language pays off.** Naming actual cameras, lenses, film stocks, and
   lighting setups translates into precise visual behavior.
-- **Up to 14 reference images** can be mixed in one prompt, each with an assigned role.
-- **Up to 5 characters and 14 objects** can stay consistent across a workflow when using character
-  preserve.
+- **Several reference images** can be mixed in one prompt, each with an assigned role. Check the
+  model's schema for the current limit rather than promising a number.
 - **Real-time web search grounding** is available for current data and accurate real-world
   subjects.
-- **Text rendering is strong** when exact strings are wrapped in quotes with explicit font and
-  placement.
+- **Text rendering is strong** when exact strings are wrapped in quotes with explicit font, colour
+  and placement. Typography, font and colour control are among its headline strengths.
+- **Transparent backgrounds** are a setting, not a prompt trick: for a cut-out, describe the subject
+  alone and note in NOTES that the render should use a transparent background. Do not write
+  "transparent background" or "checkerboard" into the prompt itself.
+- **Masked local edits** are possible on the edit endpoint: a mask decides where the change may land,
+  so the prompt only needs to say what goes there.
 - **Editing beats regenerating** when something is 90% right.
 
 ## Image hard rules
@@ -186,7 +204,7 @@ order, and remember an uncited reference is silently dropped.
 - "Change the woman's jacket from red leather to navy blue tweed, preserve her pose, face, and the
   background."
 
-**Real-time data integration (Nano Banana 2's distinctive capability):**
+**Real-time data integration (web search grounding):**
 `[Search request] + [Analytical task] + [Visual translation]`
 
 Example: "Search for the current weather and date in San Francisco. Use this data to set the scene:
@@ -215,18 +233,14 @@ weight, placement; language/locale if translating.
 
 **Exclusions** (what should NOT appear, rewritten positively).
 
-## Step 4 (image): Calibrate for Nano Banana 2 vs Pro
+## Step 4 (image): Calibrate for Nano Banana 3
 
-Same prompting principles for both.
-
-**Nano Banana 2 (Gemini 3.1 Flash Image):** faster, 131k input tokens, 512px-4K, extra aspect
-ratios (1:4, 4:1, 1:8, 8:1). Best for rapid iteration and most everyday work. Real-time web search
-grounding lives here.
-
-**Nano Banana Pro (Gemini 3 Pro Image):** heavier reasoning, 65k input tokens. Step up only when
-Banana 2 consistently fails on highly complex, multi-layered prompts or extreme logical constraints
-(intricate infographics, dense multi-character compositions, fine-grained text-and-image
-integration at scale). Default to Banana 2 unless the user says Pro.
+One model for everyday work, typography and edits alike. Output runs from 1K to 8K, and the aspect
+ratios include the extreme strips (1:4, 4:1, 1:8, 8:1). It reasons before it draws, and how hard it
+thinks is a setting, so for intricate infographics, dense multi-character compositions or heavy
+text-and-image integration, note in NOTES that a higher thinking level is worth it rather than
+simplifying the prompt. If the user names an older Nano Banana (2, 2.1 or Pro), the same prompting
+principles apply; write for it and say which you targeted.
 
 ## Step 5 (image): Output template
 
@@ -246,7 +260,8 @@ EXCLUSIONS (positive phrasing):
 ...
 
 NOTES:
-- Target model: Nano Banana 2 (or Pro, if specified)
+- Target model: Nano Banana 3 (or the version the user named)
+- Background: [only if a transparent cut-out is wanted]
 - Aspect ratio: ...
 - Mode: text-to-image / multimodal / editing / real-time-data / text-rendering
 - Left intentionally loose: [where the model gets latitude]
@@ -257,26 +272,27 @@ Omit sections that don't apply. Offer 1-2 variants only when genuinely useful, n
 
 ---
 
-# Video track (Veo / Gemini Omni / Sora / Kling / Seedance / Runway)
+# Video track (Muse / Seedance / Veo / Gemini Omni / Kling / Runway)
 
 ## First: single-take model, or multi-shot model?
 
 This decides half the rules below, so settle it before writing anything. The two families want
 opposite prompts, and applying one family's rules to the other destroys the output.
 
-- **Single-take models** — Veo 3 / 3.1, Gemini Omni, Sora, Runway, Seedance v1. One prompt is one
-  continuous take. Multi-shot sequences are assembled in an editor.
-- **Multi-shot models** — Seedance 2.0, Kling v3. One prompt may describe a **sequence of shots with
-  explicit cuts**, up to the model's duration cap (Seedance 2.0: 15 seconds). This is a headline
-  capability, not an edge case.
+- **Single-take models** — Muse Video 2, Veo 3.1, Gemini Omni Flash, Runway, Seedance v1. One prompt
+  is one continuous take. Multi-shot sequences are assembled in an editor. (Muse is listed here
+  because fal publishes no multi-shot guidance for it; treat it as single-take until shown otherwise.)
+- **Multi-shot models** — Seedance 2.6, Kling 4.0. One prompt may describe a **sequence of shots with
+  explicit cuts**, up to the model's duration cap (Seedance 2.6: 30 seconds; Kling 4.0: 3-30 seconds,
+  with per-shot prompts). This is a headline capability, not an edge case.
 
 When you do not know which family a model belongs to, treat it as single-take. That failure is
 recoverable in an editor; the reverse is not.
 
 ## Video hard rules
 
-**Single shot for single-take models.** Every prompt describes one continuous take, roughly 8
-seconds, with no cuts, no transitions, no scene changes.
+**Single shot for single-take models.** Every prompt describes one continuous take (roughly 8
+seconds on Veo; Muse runs up to 30), with no cuts, no transitions, no scene changes.
 
 **Explicit anti-cut language, for single-take models only.** Include at least two of: "single
 continuous shot," "no cuts," "one continuous take," "uninterrupted shot," "oner." The redundancy is
@@ -309,8 +325,10 @@ cut is the point, so name it as one.
 The handle convention, the cite-or-ignored rule and the pass-order rule are shared with the image
 track — see **How references are addressed** under Shared principles, and follow it exactly.
 
-What is specific to video: Seedance 2.0 reference-to-video and Kling O1 reference take these
-references **instead of a start frame**, not alongside one. There is no first frame to supply and no
+What is specific to video: Muse Video 2 and Seedance 2.6 reference-to-video, Kling 4.0 reference and
+Gemini Omni Flash 1.2 reference take these references **instead of a start frame**, not alongside
+one. Muse takes pictures (`#ImageN`, up to 20) and voice or music clips (`#AudioN`, up to 5) but no
+reference videos; Seedance also takes `#VideoN`. There is no first frame to supply and no
 series of stills to render. One locked still plus the product photograph usually carries identity
 across every shot the prompt describes, so reach for a reference before you reach for a sequence.
 
@@ -336,7 +354,8 @@ crane, oner); lens and depth of field; lighting (source, direction, quality, tim
 temperature); color palette and grading; style and genre (cinematic, documentary, anime,
 claymation, stop motion, photoreal); pacing (slow, gradual, sudden), never sequential.
 
-**Audio** (Veo 3.1, Gemini Omni and Seedance 2.0 generate sync audio natively): dialogue (format
+**Audio** (Muse Video 2, Veo 3.1, Gemini Omni Flash and Seedance 2.6 generate sync audio natively;
+Muse always does, with no way to switch it off): dialogue (format
 above, length-limited); SFX; ambient noise; music (genre, instrumentation, mood); on-screen text
 (exact wording, if any).
 
@@ -347,18 +366,30 @@ above, length-limited); SFX; ambient noise; music (genre, instrumentation, mood)
 **Veo 3 / Veo 3.1:** 100-200 words. Detailed cinematic structure. Separated audio block with
 labeled lines (`Dialogue:`, `SFX:`, `Ambient noise:`, `Music:`). Heavy prescription is good here.
 
-**Gemini Omni Flash:** shorter, more conversational. Lean on Omni's world knowledge for physics,
-materials, and detail rather than spelling everything out. Suggest reference images for character or
-style consistency. Use double-redundant anti-cut language. Don't over-stack cinematography terms.
+**Muse Video 2 (single-take, the engine default):** one continuous take of 4-30 seconds at 720p.
+Lead with the subject and the action, then camera movement and setting, all as one arc. Put dialogue
+in quotes with the speaker named: `The woman from #Image1, the first reference image, lifts the
+bottle and says: "Two drops, that's all."`. Cite every `#ImageN` and `#AudioN` with its role. Muse
+always generates sound, so a clip that must be silent belongs on Seedance instead: say so rather than
+writing `AUDIO: none` for Muse. fal publishes no prompt-length or style guidance for it yet, so do not
+claim one; start from Veo-style depth and adjust from what comes back.
 
-**Seedance 2.0 (multi-shot):** write the shot sequence in order, each shot named by its framing and
-camera, cutting between them in plain language. No anti-cut language. Address references as
-`#ImageN` and state each one's role. Duration is 4-15 seconds for the whole sequence, so budget the
-seconds across the shots and say what you budgeted. Bracketed camera directives (`[Low-angle shot]`)
-are documented for Seedance **v1 Pro**, not 2.0 — prefer plain prose and do not assume the syntax
-carries over.
+**Gemini Omni Flash 1.2:** 3-15 seconds. Shorter, more conversational. Lean on Omni's world
+knowledge for physics, materials, and detail rather than spelling everything out. Suggest reference
+images for character or style consistency. Use double-redundant anti-cut language. Don't over-stack
+cinematography terms.
 
-**Sora / Runway / other:** middle ground. Note specific limitations if known. Default to Veo-style
+**Seedance 2.6 (multi-shot, the engine's hi-res model):** write the shot sequence in order, each
+shot named by its framing and camera, cutting between them in plain language. No anti-cut language.
+Address references as `#ImageN` (and `#VideoN` / `#AudioN`) and state each one's role. Duration is
+4-30 seconds for the whole sequence, so budget the seconds across the shots and say what you
+budgeted. Bracketed camera directives (`[Low-angle shot]`) are documented for Seedance **v1 Pro**,
+not 2.x — prefer plain prose and do not assume the syntax carries over.
+
+**Kling 4.0 (multi-shot):** 3-30 seconds, with per-shot prompts. Same shot-sequence approach as
+Seedance; keep each shot's description self-contained.
+
+**Runway / other:** middle ground. Note specific limitations if known. Default to Veo-style
 depth as a safer starting point.
 
 ## Step 5 (video): Output template
@@ -407,7 +438,8 @@ references. Offer 1-2 variants only when genuinely useful, not by default.
 ## Safety filters (both media)
 
 Refuse or reframe:
-- Named real people (Nano Banana, Veo, and Gemini Omni block these)
+- Named real people (Nano Banana, Veo, and Gemini Omni block these; assume every other model does
+  too)
 - Copyrighted characters and IP (Disney, Marvel, Pokémon, Studio Ghibli characters, etc.)
 - Explicit, hateful, or targeted political content
 - Likenesses of private individuals from reference photos used in ways they likely didn't consent to

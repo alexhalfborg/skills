@@ -2,13 +2,15 @@
 name: generate-video
 description: >-
   Render a real video from a prompt plus reference images using the fal.ai MCP server (default model
-  bytedance/seedance-2.0/reference-to-video), showing a cost estimate and waiting for explicit approval
+  meta/muse-video-2/reference-to-video at 720p; steps up to bytedance/seedance-2.6/reference-to-video
+  for 1080p or 4K, reference videos, or an end frame), showing a cost estimate and waiting for explicit approval
   before it spends, then downloading the clip into the campaign's media folder. Use whenever the
   user has a video prompt and a still in hand and asks to actually render it: "generate a video",
   "render this video prompt", "turn this prompt into a video", "animate this still", "image-to-video",
-  "use fal for video", "make the video for [AD-ID]". Takes a text prompt and up to nine reference
-  images (local paths or URLs), plus optional model, duration, resolution, aspect ratio, and audio;
-  calls the fal MCP (search_models / get_model_schema / get_pricing / upload_file / submit_job /
+  "use fal for video", "make the video for [AD-ID]". Takes a text prompt and reference
+  images (local paths or URLs; up to 20 on Muse, 30 on Seedance), plus optional model, duration,
+  resolution, aspect ratio, and audio; calls the fal MCP (search_models / get_model_schema /
+  estimate_cost / upload_file / submit_job /
   check_job / get_job_result), estimates cost, GATES on user approval — always showing the verbatim
   prompt, settings and estimate first and offering the choice to render it here or by hand — saves the returned .mp4 to
   campaigns/<slug>/media/<deliverable-id>/ with a versioned filename, logs the generation, verifies it
@@ -33,23 +35,44 @@ before spending** (step 5), letting the user choose between you rendering it and
 hand. If the MCP cannot run, it renders nothing and hands the prompt back to run by hand (step 1) — no
 key is a supported way to run this workspace.
 
-Default model: **`bytedance/seedance-2.0/reference-to-video`** — up to nine reference images (also
-videos and audio), addressed inside the prompt as `#Image1`, `#Image2` and so on, with native audio
-and director-level camera control, 4-15 seconds per generation.
+**Two models, one rule.** The resolution the deliverable asks for decides which one renders it:
+
+| | Default: **`meta/muse-video-2/reference-to-video`** | Hi-res: **`bytedance/seedance-2.6/reference-to-video`** |
+|---|---|---|
+| Use when | 720p, or no resolution asked for | 1080p or 4K, **or** the clip needs reference videos or an end frame |
+| Resolution | `720p` only | `720p` / `1080p` / `4k` |
+| Length | 4-30 s, an **integer** | `auto` or `4`-`30`, a **string** |
+| Reference pictures | `reference_image_urls`, up to 20 | `image_urls`, up to 30 |
+| Reference audio | `reference_audio_urls`, up to 5 voice or music clips (first 30 s of each) | `audio_urls` |
+| Reference videos | **none** | `video_urls`, up to 10 (combined 30 s at most) |
+| Sound | always generated, no switch | `generate_audio` true / false |
+| Seed | none | `seed` |
+| Shots per generation | treat as **one take** | multi-shot, cuts inside one prompt |
+| Price | per second; about a sixth of Seedance's | per video token; dearer |
+
+Both address their references inside the prompt as `#Image1`, `#Image2` and so on, in pass order.
+The parameter names **differ**: never send one model's keys to the other. Precedence for each
+model is the usual one: what the user named for this run, else `media.video_model` /
+`media.hires_video_model` in `engine.yaml`, else the defaults above. A user who names a model
+outright overrides the rule.
 
 **The references are not a first frame.** They tell the model what things *look like* — a character,
 a product, a palette, a style. Composition, shot size, camera moves, and any cuts come from the
 **prompt**. Two consequences follow, and both matter:
 
-- A short ad is usually **one generation**, not a stack of stitched clips. Seedance 2.0 does
-  multi-shot editing within a single prompt, so ask the script how many segments it declared rather
-  than assuming one prompt equals one shot.
+- A short ad is usually **one generation**, not a stack of stitched clips. Seedance 2.6 does
+  multi-shot editing within a single prompt; Muse should be treated as one continuous take. Ask the
+  script how many segments it declared, and which model it was written for, rather than assuming one
+  prompt equals one shot. A script written as multi-shot for Seedance must not be sent to Muse
+  unchanged: send it to Seedance, or back to the script for a single-take version.
 - You do **not** need a rendered start frame per shot. Do not send anyone to `generate-image` to make
   one. That requirement belongs only to the `image-to-video` override below.
 
-Use **`bytedance/seedance-2.0/image-to-video`** instead only when the job is genuinely to animate one
-exact still (it takes a single `image_url` start frame plus an optional `end_image_url`, and its
-composition is fixed by that frame). Say so when you switch, and note the trade: it caps at 720p.
+Use the **`image-to-video`** endpoint of the chosen model instead only when the job is genuinely to
+animate one exact still: `meta/muse-video-2/image-to-video` (a single `image_url` first frame, optional
+`aspect_ratio`, no end frame) or `bytedance/seedance-2.6/image-to-video` (a single `image_url`, an
+optional `end_image_url`, and `aspect_ratio` always `auto`). Composition is fixed by that frame. Say so
+when you switch. A still that must also land on a set end frame goes to Seedance.
 
 Everything below is overridable per run. Output: `campaigns/<slug>/media/<deliverable-id>/` with a
 versioned filename — campaign paths and filenames follow `${CLAUDE_PLUGIN_ROOT}/schema/campaign-structure.md`,
@@ -72,7 +95,8 @@ single `run_model` call. When connected the server exposes:
 
 - `mcp__fal-ai__search_models` — find models by keyword / category
 - `mcp__fal-ai__get_model_schema` — the exact input parameters for a model
-- `mcp__fal-ai__get_pricing` — a model's cost
+- `mcp__fal-ai__estimate_cost` — what one exact request will cost
+- `mcp__fal-ai__get_pricing` — a model's per-unit rate, the fallback when there is no estimate
 - `mcp__fal-ai__upload_file` — upload a local file and get a fal-hosted URL
 - `mcp__fal-ai__submit_job` — queue a long-running job (returns a job/request id)
 - `mcp__fal-ai__check_job` — poll a queued job's status
@@ -114,8 +138,9 @@ Required:
 - **prompt** — the video prompt (the motion / action description). If the user hasn't given one, ask
   for it (or offer to build one with `write-generation-prompt` first). Do not write the
   creative prompt yourself here.
-- **reference images** — up to nine stills that tell the model what things look like, passed as
-  `image_urls` and addressed in the prompt as `#Image1`, `#Image2`, and so on. Local paths or URLs.
+- **reference images** — stills that tell the model what things look like (up to 20 on Muse, 30 on
+  Seedance), passed as `reference_image_urls` (Muse) or `image_urls` (Seedance) and addressed in the
+  prompt as `#Image1`, `#Image2`, and so on. Local paths or URLs.
   They are **not** start frames: they carry identity, not composition. If this is campaign work and
   the user hasn't named any, default to the campaign's locked still (`docs/message.md`
   `master_visual.locked_still`, e.g. `media/key-visual/key-visual-v02.png`) so the video matches the
@@ -127,12 +152,12 @@ Required:
   and locked off the master visual — pass those as additional `#ImageN` stills. They are still identity
   references, not start frames, so this does not change the rule below.
 
-  **The binding rule, stated once for this whole skill.** `image_urls` is ordered and the order is the
-  only thing connecting a picture to the prompt: `image_urls[0]` is `#Image1`, `image_urls[1]` is
-  `#Image2`. The prompt must **cite** every reference by its handle, and you must pass every handle the
+  **The binding rule, stated once for this whole skill.** The reference list (`reference_image_urls`
+  or `image_urls`) is ordered and the order is the only thing connecting a picture to the prompt: the
+  first entry is `#Image1`, the second is `#Image2`. The prompt must **cite** every reference by its handle, and you must pass every handle the
   prompt cites. Neither half errors when it is wrong — a handle with no file is quietly ignored, and a
   file the prompt never names is quietly unused. So check the two agree before submitting, and **never
-  re-order, drop, or pad `image_urls` to resolve a mismatch**: fix the prompt or stop. Steps 5 and 6
+  re-order, drop, or pad the list to resolve a mismatch**: fix the prompt or stop. Steps 5 and 6
   refer back to this rule rather than restating it.
 
   Do **not** route to `generate-image` to manufacture a start frame per shot. Under reference-to-video
@@ -140,38 +165,52 @@ Required:
   the rule applies only there.)
 
 Optional (use sensible defaults, confirm only if ambiguous):
-- **model** — precedence: what the user named for this run, else `media.video_model` in the workspace `engine.yaml`, else `bytedance/seedance-2.0/reference-to-video`. `engine.yaml` is a dial, not a
-  gate: if it is missing, unreadable, or has no `media.video_model`, fall back **silently** and render
-  anyway. Never mention the file or ask the user to create one.
-- **duration** — seconds. Seedance 2 accepts `4`–`15` (as strings) or `auto`. If this is a manifest
-  asset entry, read `duration_seconds` from it (the manifest schema carries `duration_seconds` for
-  video entries) and map to the nearest allowed value. Default `auto`. A script that declared one
-  segment expects **one** generation covering the whole segment, not one call per shot.
-- **resolution** — read the model schema; the ceiling is **per endpoint**, not per model family.
-  `reference-to-video` accepts `480p` / `720p` / `1080p` / `4k`; `image-to-video` currently caps at
-  `720p`. Never carry one endpoint's ceiling across to the other, and never offer a resolution the
-  chosen endpoint's schema does not list. Default `720p`. Higher resolution costs more.
-- **aspect ratio** — `auto` / `21:9` / `16:9` / `4:3` / `1:1` / `3:4` / `9:16`. Default `auto`; set it
-  from the deliverable's ratio when known (e.g. `9:16` for a reel). Under reference-to-video there is
-  no start frame to infer the ratio from, so state it explicitly rather than leaving it to `auto`.
-- **end frame** — `image-to-video` only: an optional `end_image_url` to transition to; upload it too
-  if it is a local file. `reference-to-video` has no end-frame parameter.
+- **resolution** — decide this first, because it picks the model. Read it from the manifest entry,
+  the invocation, or the brief, in that order. 720p or unstated: the default model (Muse). 1080p or
+  4K: the hi-res model (Seedance 2.6). Never offer a resolution the chosen endpoint's schema does not
+  list: Muse is `720p` only, Seedance takes `720p` / `1080p` / `4k`, and neither takes `480p`.
+- **model** — precedence: what the user named for this run, else `media.video_model` (720p) or
+  `media.hires_video_model` (1080p / 4K, reference videos, end frame) in the workspace `engine.yaml`,
+  else `meta/muse-video-2/reference-to-video` / `bytedance/seedance-2.6/reference-to-video`.
+  `engine.yaml` is a dial, not a gate: if it is missing, unreadable, or lacks the key, fall back
+  **silently** and render anyway. Never mention the file or ask the user to create one.
+- **duration** — seconds, 4-30 on both models. Muse takes an **integer** (default 5); Seedance takes a
+  **string** `4`-`30` or `auto`. If this is a manifest asset entry, read `duration_seconds` from it
+  (the manifest schema carries `duration_seconds` for video entries) and map to the nearest allowed
+  value. A script that declared one segment expects **one** generation covering the whole segment,
+  not one call per shot.
+- **aspect ratio** — `21:9` / `16:9` / `4:3` / `1:1` / `3:4` / `9:16` (Seedance also takes `auto`).
+  Set it from the deliverable's ratio when known (e.g. `9:16` for a reel). Under reference-to-video
+  there is no start frame to infer the ratio from, so always state it: Muse otherwise defaults to
+  `16:9`. On image-to-video, Muse picks the ratio nearest the image when omitted, and Seedance only
+  takes `auto`.
+- **end frame** — Seedance `image-to-video` only: an optional `end_image_url` to transition to;
+  upload it too if it is a local file. Muse has no end frame at all, and neither model's
+  reference-to-video takes one.
+- **reference videos and audio** — only when the script or user supplies them. Videos go to
+  Seedance only (`video_urls`); Muse has no video input, so a clip that needs one is a Seedance clip.
+  Audio references (a voice to match, a music bed) go to `reference_audio_urls` on Muse or
+  `audio_urls` on Seedance, and are bound by pass order exactly like the pictures.
 - **audio** — **the skill does not decide this.** Whether a brand will put a synthesised voice or
   synthesised sound on its creative is a brand decision, and it has already been made upstream: it
   travels down the artifact chain as the concept's `Voice:` flag, the script's voice-routing note,
   and finally the prompt's `AUDIO:` block. Read that block and obey it. `AUDIO: none` or "silent"
-  means `generate_audio: false`; a specified audio bed means `true`. If the prompt says nothing about
-  audio, **raise it at the approval gate in step 5** and let the user answer. Never hardcode a
+  means `generate_audio: false` on Seedance; a specified audio bed means `true`. **Muse always
+  generates sound and has no switch**, so `AUDIO: none` cannot be honoured there: send the clip to
+  Seedance instead (or, if the user prefers, render on Muse and say plainly that the sound will need
+  stripping in the edit). If the prompt says nothing about audio, **raise it at the approval gate in
+  step 5** and let the user answer. Never hardcode a
   default, never infer one from brand facts this skill does not read, and never quietly flip it.
   Note the model generates lip-synced speech when audio is on, so a wrong guess here can fabricate a
-  voice for a real person. Cost is identical either way, so there is nothing to trade off.
+  voice for a real person. On Seedance the cost is identical either way, so there is nothing to
+  trade off.
 - **seed** — pass through **only if the resolved schema lists a `seed` input.** It is not universal:
-  `reference-to-video` currently exposes no seed input, though it does return one. Never log a seed
+  Seedance 2.6 takes one, Muse does not. Never log a seed
   you did not actually set; record the returned seed as an output, not as a reproducibility promise.
 - **output folder** — see step 6.
 
-Note: `bytedance/seedance-2.0/image-to-video` takes a **single** start image (plus optional end
-frame) and fixes composition to it. Reach for it only when animating one exact still is the point.
+Note: the `image-to-video` endpoints take a **single** start image and fix composition to it. Reach
+for them only when animating one exact still is the point.
 
 ### Rendering a whole script (batch)
 
@@ -192,20 +231,29 @@ duration cap is a batch. When there genuinely is more than one segment (or sever
 ## 3. Resolve the model and its schema
 
 Call `get_model_schema` for the chosen model **before** running, so you use the exact parameter names
-it expects. For `bytedance/seedance-2.0/reference-to-video` the current fields are: `prompt`
-(required), `image_urls`, `video_urls`, `audio_urls`, `aspect_ratio`, `generate_audio`, `resolution`,
-`bitrate_mode`, `duration`, `end_user_id`. Note there is **no** `image_url`, no `end_image_url`, and
-no `seed` input. The sibling `image-to-video` endpoint takes `image_url` (required), `end_image_url`,
-and `seed` instead. The two are not interchangeable — always re-read the schema, never guess, and
-never copy a parameter name across from the other endpoint.
+it expects. As of this writing:
+
+- `meta/muse-video-2/reference-to-video`: `prompt` (required), `reference_image_urls`,
+  `reference_audio_urls`, `aspect_ratio`, `duration` (integer), `resolution` (`720p` only).
+- `meta/muse-video-2/image-to-video`: `prompt` and `image_url` (both required), `aspect_ratio`,
+  `duration` (integer), `resolution`.
+- `bytedance/seedance-2.6/reference-to-video`: `prompt`, `image_urls`, `video_urls`, `audio_urls`,
+  `task` (leave at `reference`), `aspect_ratio`, `generate_audio`, `resolution`, `duration` (string),
+  `seed`, `bitrate_mode`, `codec`, `output_format`, `return_last_frame`, `end_user_id`.
+- `bytedance/seedance-2.6/image-to-video`: `image_url` (required), `prompt`, `end_image_url`,
+  `aspect_ratio` (`auto`), `generate_audio`, `resolution`, `duration`, plus the encoding fields.
+
+None of these are interchangeable. Always re-read the schema, never guess, and never copy a parameter
+name across from another endpoint.
 
 - If the model id is not found, call `search_models` (category `image-to-video`, or the user's
   intent), pick the closest current model, and **tell the user what you substituted** and why.
 
 ## 4. Upload the reference images
 
-Every reference must be a URL (max 30 MB each; JPEG / PNG / WebP; up to 9 images, and no more than 12
-files across all modalities). If the user gave local files (the usual case — the locked still lives on
+Every reference must be a URL. Limits per model: Muse takes up to 20 pictures and 5 audio clips;
+Seedance takes up to 30 pictures (30 MB each), 10 videos, and 50 files across all modalities. Read the
+schema for the current figures. If the user gave local files (the usual case — the locked still lives on
 disk), call `upload_file` on each to get fal-hosted URLs. Pass existing URLs through unchanged.
 **Never fabricate a URL** — if an upload fails, stop and report it.
 
@@ -218,13 +266,16 @@ mismatch shows up later as a subject that does not match the campaign's anchor, 
 the size of the number — video costs multiples of a still, so the estimate carries more weight and the
 by-hand route is more often the sensible pick.
 
-1. Establish the rate. Seedance 2 is priced **per second of output, by resolution** — per fal's docs
-   roughly **~$0.30/second at 720p** (720p with audio is listed at ~$0.3034/s; audio does not change
-   the price), with `480p` materially cheaper. The generic `get_pricing` tool returns an opaque
-   per-`unit` figure that does not map cleanly to a total, so prefer the per-second rate (confirm the
-   current number via `search_docs` "seedance 2.0 pricing" when in doubt). Estimate = rate ×
-   duration; e.g. a 6 s 720p clip ≈ ~$1.80. Always state it is an **estimate**; the exact charge is
-   only known once the job returns. Do not present a fabricated precise figure.
+1. Price it. Call `estimate_cost` with the exact input you will submit; it applies the endpoint's own
+   billing formula and the user's own account prices. Muse is billed **per second** ($0.08/s list as of
+   this writing, and some accounts get a discount). Seedance 2.6 is billed **per video token**, which
+   grows with length and resolution, so `get_pricing` alone cannot give a total for it; at 720p it
+   works out around six times Muse's per-second price. If `estimate_cost` is unavailable, use
+   `get_pricing` only where it gives a per-second rate, and otherwise say you cannot price it. Never
+   carry a figure over from these notes into a gate. Always state it is an **estimate**; the exact
+   charge is only known once the job returns.
+   When the rule sent a clip to Seedance, say why in part one ("it needs 1080p, which the cheaper
+   model cannot make"), because the price jump needs a reason the user can weigh.
 2. Present it in two parts, in this order, per
    `${CLAUDE_PLUGIN_ROOT}/schema/plain-language.md` section 4. They do different jobs and neither
    substitutes for the other.
@@ -233,8 +284,8 @@ by-hand route is more often the sensible pick.
    what it will cost. Cost is the whole reason this gate exists here, so it goes in the first
    sentence.
 
-   > A 6-second vertical clip of the bottle on wet stone, with sound. Around $1.80 — video is
-   > priced by the second, so a 15-second version would be closer to $4.50.
+   > A 6-second vertical clip of the bottle on wet stone, with sound. About 50 cents. Video is
+   > priced by the second, so a 15-second version would be closer to $1.20.
 
    Say the length as seconds, the shape as a shape ("vertical, for reels"), the money as money.
    Name no setting here.
@@ -251,8 +302,9 @@ by-hand route is more often the sensible pick.
    - the **reference pictures**, each as a filename **and** the `#ImageN` handle it maps to, in
      order. Keep the handles exactly as written: they are what the prompt cites, and they are what
      the user needs if they take the by-hand route;
-   - the **estimated cost with its arithmetic** — `$0.30/second × 6 seconds = about $1.80` — the
-     word "estimate", and the note that the exact charge is only known once the job returns.
+   - the **estimated cost with its arithmetic** — `$0.08/second × 6 seconds = $0.48`, or fal's
+     estimate for this exact request when the model is not billed by the second — the word
+     "estimate", and the note that the exact charge is only known once the job returns.
 
    The receipt does not shrink to be friendly. Summarising the prompt, hiding the model id behind
    the friendly name, dropping a setting because it looks technical, or rounding the cost away all
@@ -272,7 +324,7 @@ by-hand route is more often the sensible pick.
    - **Change something first** — adjust and show this gate again. An adjustment is not a yes.
 
    Do not `submit_job` until the user says go, and treat silence as a no. If they decline outright,
-   do nothing and offer a cheaper cut — shorter, or smaller. One yes covers the run as shown: any
+   do nothing and offer a cheaper cut — shorter, or 720p on the default model. One yes covers the run as shown: any
    change to the prompt, model, length or size means a fresh gate.
 
 ## 6. Submit, poll, and fetch the result
@@ -289,8 +341,8 @@ On approval:
    foreground `sleep` is blocked so you background the wait), match tolerantly and
    case-insensitively (`grep -iE 'completed|failed'`), never an exact quoted-JSON fragment, and stop
    on failure states too.**
-3. `get_job_result` to fetch the finished output (the hosted `video` URL, and a `seed` the model
-   reports back). Treat that seed as a record of what happened, not as a knob you set, unless the
+3. `get_job_result` to fetch the finished output (the hosted `video` URL, and a `seed` if the model
+   reports one back). Treat that seed as a record of what happened, not as a knob you set, unless the
    endpoint's schema actually accepted a `seed` input.
 
 Report failures honestly — a failed or cancelled job means no clip; say so.
@@ -428,7 +480,7 @@ whether they want to watch it before you carry on, or the next clip in the set.
   start frame to render, so never route to `generate-image` to manufacture one. Only the
   `image-to-video` override needs a real start frame, and there it needs exactly one.
 - **Never re-order the references.** Pass order binds a file to its handle (step 2). On a mismatch,
-  fix the prompt or stop — never shuffle, drop, or pad `image_urls` to make it line up.
+  fix the prompt or stop — never shuffle, drop, or pad the reference list to make it line up.
 - **Ask for a real product photo; never synthesise a live SKU.** If `products[].photo` is empty and
   the clip turns on a real product, ask. Asking costs one question.
 - **Audio is the brand's call, not this skill's.** Obey the prompt's `AUDIO:` block. If it is silent
@@ -442,8 +494,10 @@ whether they want to watch it before you carry on, or the next clip in the set.
 - **Never fabricate URLs or paths.** Report only what the job actually returned and what you actually
   saved. If the MCP is down or a job fails, produce no video and say so.
 - **Lean by default.** One generation, `720p`, default duration,
-  `bytedance/seedance-2.0/reference-to-video`, unless the user asks for more or a different model.
-  Cost scales with resolution and duration. A short ad is usually one generation, not one per shot.
+  `meta/muse-video-2/reference-to-video`, unless the deliverable needs 1080p / 4K, reference videos,
+  an end frame or silence (then `bytedance/seedance-2.6/reference-to-video`), or the user names a
+  model. Cost scales with resolution and duration. A short ad is usually one generation, not one per
+  shot.
 - **Verify the schema before running.** Always `get_model_schema` so parameter names are exact.
 - **Verify the clip before reporting.** After download, `ffprobe` the file and eyeball an extracted
   frame (step 8). Never call a clip finished on the strength of a "job complete" alone. If ffmpeg is

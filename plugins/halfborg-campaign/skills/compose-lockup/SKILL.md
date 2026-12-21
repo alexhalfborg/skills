@@ -2,7 +2,7 @@
 name: compose-lockup
 description: >-
   Compose a production typographic lockup: read a campaign's locked text-free key visual, art-direct the headline onto it via a named layout archetype, then critique the render against a legibility / safe-area / crop checklist and reroll before exporting the finished laid-out static (ad, banner, poster, key visual). Use whenever the user wants the finished, headline-on-image deliverable rather than a rough idea or a raw generation: "make the Trust static", "compose the banner", "lay the headline onto the key visual", "produce the poster", "build the static for [deliverable]", "add the tagline to the master visual". Reads
-  campaigns/<slug>/docs/message.md (the tagline, master_visual.headline_lockup / composition / palette, and the text-free locked_still), brands/<id>/design.md (typeface name + colour hex), the deliverable id / ratio / headline / channel / format from the manifest entry or a log-registered pipeline sub-id or the invocation, and its own references/art-direction.md (the analysis schema, archetype catalogue, and critique checklist). Delegates the render to generate-image with the fal-ai/nano-banana-pro/edit model — the key visual is the reference image and the headline text, typeface and colour go in the prompt — then reads the rendered PNG back, scores it against the checklist (channel-aware safe area, crop survival, legibility, face clearance) and rerolls on a hard fail before writing the result to campaigns/<slug>/media/<id>/. Do NOT use to invent or vary the visual CONCEPT or tagline (that is write-message, read-only here); to explore rough visual directions with approximate in-image text (that is explore-visual-ideas' idea batches); to raw-render a generative image or the key visual itself with no headline (that is generate-image); or to build a working web page (that is build-landing-page). This lays the real headline onto an existing key visual; it is the production counterpart to explore-visual-ideas' ideation.
+  campaigns/<slug>/docs/message.md (the tagline, master_visual.headline_lockup / composition / palette, and the text-free locked_still), brands/<id>/design.md (typeface name + colour hex), the deliverable id / ratio / headline / channel / format from the manifest entry or a log-registered pipeline sub-id or the invocation, and its own references/art-direction.md (the analysis schema, archetype catalogue, and critique checklist). Delegates the render to generate-image with the google/nano-banana-3/edit model — the key visual is the reference image and the headline text, typeface and colour go in the prompt — then reads the rendered PNG back, scores it against the checklist (channel-aware safe area, crop survival, legibility, face clearance) and rerolls on a hard fail before writing the result to campaigns/<slug>/media/<id>/. Do NOT use to invent or vary the visual CONCEPT or tagline (that is write-message, read-only here); to explore rough visual directions with approximate in-image text (that is explore-visual-ideas' idea batches); to raw-render a generative image or the key visual itself with no headline (that is generate-image); or to build a working web page (that is build-landing-page). This lays the real headline onto an existing key visual; it is the production counterpart to explore-visual-ideas' ideation.
 ---
 
 # Compose lockup — headline onto the key visual, as a shippable static
@@ -11,7 +11,7 @@ Take a campaign's **text-free locked key visual** and its **headline**, and prod
 
 The difference from the old blind pass is that this skill **looks before it prompts and critiques after it renders**: it reads the key visual and measures its negative space (Layer 1), chooses a layout archetype rather than free-forming geometry (Layer 2), and reads the rendered PNG back to score it against a legibility / safe-area / crop checklist and reroll a hard fail (Layer 3). The three rubrics live in **`references/art-direction.md`**; this file owns the workflow that runs them.
 
-The render is done by **Nano Banana Pro Edit** (`fal-ai/nano-banana-pro/edit`, via `generate-image`), an image-**edit** model chosen for typography and layout: it takes the locked key visual as the reference and adds the headline where the prompt asks, while keeping the rest of the picture essentially unchanged. It renders the exact headline text crisply and preserves the subject and composition far better than a from-scratch generative pass.
+The render is done by **Nano Banana 3 Edit** (`google/nano-banana-3/edit`, via `generate-image`), an image-**edit** model chosen for typography and layout: it takes the locked key visual as the reference and adds the headline where the prompt asks, while keeping the rest of the picture essentially unchanged. It renders the exact headline text crisply and preserves the subject and composition far better than a from-scratch generative pass.
 
 Where the neighbours sit:
 
@@ -105,27 +105,28 @@ and hoping:
 - A **preserve clause**: keep the subject, palette and composition unchanged; add only the headline
   (and scrim). If the resolved model exposes a **mask** (step 5), decide one here if it helps — Layer 1
   told you exactly where the empty zone is, so a mask that confines the edit to that zone is easy to
-  justify when a run keeps disturbing the subject. Most edit endpoints do **not** take a mask
-  (`fal-ai/nano-banana-pro/edit` and the nano-banana-2 endpoints do not; `openai/gpt-image-2/edit`
-  does), so do not depend on one: the preserve clause must be strong enough to hold on its own, naming
-  the zone the headline may occupy and stating that everything outside it stays untouched.
+  justify when a run keeps disturbing the subject. Not every edit endpoint takes a mask
+  (`google/nano-banana-3/edit` takes `mask_url` and `openai/gpt-image-2/edit` takes one; the older
+  nano-banana edit endpoints do not), so do not depend on one: the preserve clause must be strong
+  enough to hold on its own, naming the zone the headline may occupy and stating that everything
+  outside it stays untouched.
 
-## 5. Render via generate-image (Nano Banana Pro Edit)
+## 5. Render via generate-image (Nano Banana 3 Edit)
 
-First upload the key visual: `generate-image` / Nano Banana Pro Edit consume a reference **image URL**,
+First upload the key visual: `generate-image` / Nano Banana 3 Edit consume a reference **image URL**,
 not a local path. Upload the `locked_still` via `mcp__fal-ai__upload_file` to get a fal-hosted URL,
 **every run** — never assume a URL from a previous invocation is still valid.
 
 Then delegate to `generate-image` with:
 
-- **model:** `media.lockup_model` in the workspace `engine.yaml`, else `fal-ai/nano-banana-pro/edit`
+- **model:** `media.lockup_model` in the workspace `engine.yaml`, else `google/nano-banana-3/edit`
   (silent fallback if `engine.yaml` is missing or names nothing). Whatever it names must be
   **edit-capable** (reference image + prompt).
 - **image_urls:** `[the uploaded key visual URL]` — a **single-element array**, so the key visual is
   `#Image1` and the step-4 prompt must cite that handle. This model takes an array of reference
   images; pass exactly the one.
 - **prompt:** the step-4 lockup prompt.
-- **resolution:** `2K` on nano-banana-pro (its enum is `1K` / `2K` / `4K`, default `1K`) — headline type
+- **resolution:** `2K` on Nano Banana 3 (its enum is `1K` / `2K` / `4K` / `8K`, default `1K`) — headline type
   wants the pixels. On a model that exposes `quality` instead (gpt-image-2), use its highest setting.
 - **aspect_ratio:** `auto`, so the output keeps the key visual's ratio. (On gpt-image-2 the equivalent
   is `image_size: auto`.) If the manifest asks for a ratio other than
@@ -133,7 +134,9 @@ Then delegate to `generate-image` with:
 - **num_images:** 2-3, so there is a clean, correctly-spelled option to pick from.
 - **output_format:** `png`.
 - **mask_url** (optional, model-dependent): the mask from step 4 — only if `get_model_schema` shows the
-  resolved model accepts one. Never pass it blind; an unsupported parameter fails the run.
+  resolved model accepts one. Never pass it blind; an unsupported parameter fails the run. On Nano
+  Banana 3 it must be a lossless black-and-white PNG the same size as the key visual: white is the
+  zone the headline may occupy, black stays untouched.
 
 Let `generate-image` resolve the exact fal parameter names via `get_model_schema`. Tell it the
 destination is `campaigns/<slug>/media/<id>/` and the filename stem is the deliverable `id`.
@@ -153,11 +156,11 @@ by hand at fal.ai, mention `/halfborg-campaign:setup-engine` once, and **write n
 URL or cost.** Layers 1-4 still ran and inform that hand-off; Layer 3 cannot (there is no render to
 read).
 
-**Cost note.** `fal-ai/nano-banana-pro/edit` is the priciest model the engine uses per image (about
-$0.15, against $0.08 for the nano-banana-2 endpoints the other render steps use), because typography
-is this step's hard gate and it is the one worth paying for. Keep `num_images` lean and the reroll cap
-(step 7) tight. Call `get_pricing` for the resolved model rather than reciting that figure, and never
-quote a cost you did not get back from the MCP.
+**Cost note.** Nano Banana 3 is billed by tokens, not per picture, so the cost rises with
+resolution and with how many pictures each try makes. At `2K` with 2-3 pictures and up to two
+rerolls, the loop adds up, so keep `num_images` lean and the reroll cap (step 7) tight. Price the
+loop with `estimate_cost` on the exact input (and the worst case for the whole loop) rather than
+reciting a figure, and never quote a cost you did not get back from the MCP.
 
 ## 6. Critique the render (Layer 3 — read it back)
 
@@ -227,8 +230,8 @@ want another go with a change.
   archetypes are out of scope.
 - **The key visual is text-free.** If the locked still already carries baked text, stop — that is the
   upstream bug; do not lay a second headline over it.
-- **Bounded reroll.** Reroll only on a hard failure, capped at 2 rounds; the lockup model is the
-  priciest per image the engine uses.
+- **Bounded reroll.** Reroll only on a hard failure, capped at 2 rounds; each round is several `2K`
+  pictures, so the cost adds up fast.
 - **Colour carries no `#`.** Write `deep plum (hex 7A1F3D)`. The sigil belongs to `#Image1`.
 - **Safe area is channel-driven, not platform-hardcoded.** Read `channel`/`format` and apply the
   matching margins; never bake one platform's chrome into the skill.

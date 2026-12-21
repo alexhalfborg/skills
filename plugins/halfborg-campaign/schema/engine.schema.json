@@ -24,22 +24,27 @@
       "properties": {
         "image_model": {
           "type": "string",
-          "description": "Default model for generate-image. Skill fallback: fal-ai/nano-banana-2",
+          "description": "Default model for generate-image. Skill fallback: google/nano-banana-3",
           "minLength": 1
         },
         "video_model": {
           "type": "string",
-          "description": "Default model for generate-video. Skill fallback: bytedance/seedance-2.0/reference-to-video",
+          "description": "Default model for generate-video, used for any clip at 720p or with no resolution asked for. Skill fallback: meta/muse-video-2/reference-to-video (720p only, no reference videos, no end frame)",
+          "minLength": 1
+        },
+        "hires_video_model": {
+          "type": "string",
+          "description": "Model generate-video steps up to when a deliverable asks for 1080p or 4K, or needs reference videos or an end frame, none of which the default video model can do. Skill fallback: bytedance/seedance-2.6/reference-to-video",
           "minLength": 1
         },
         "lockup_model": {
           "type": "string",
-          "description": "Default model for compose-lockup, which sets a headline onto the locked key visual. Must be an edit-capable model: it takes a reference image plus a prompt. Prefer one strong at typography and layout, since crisp headline type is this step's hard gate. Not every edit endpoint exposes a mask (openai/gpt-image-2/edit does, the nano-banana edit endpoints do not); compose-lockup treats the mask as optional and schema-dependent. Skill fallback: fal-ai/nano-banana-pro/edit",
+          "description": "Default model for compose-lockup, which sets a headline onto the locked key visual. Must be an edit-capable model: it takes a reference image plus a prompt. Prefer one strong at typography and layout, since crisp headline type is this step's hard gate. Not every edit endpoint exposes a mask (google/nano-banana-3/edit takes mask_url and openai/gpt-image-2/edit takes a mask; older nano-banana edit endpoints do not); compose-lockup treats the mask as optional and schema-dependent. Skill fallback: google/nano-banana-3/edit",
           "minLength": 1
         },
         "reference_model": {
           "type": "string",
-          "description": "Default model for prepare-reference-kit, which derives on-model identity reference stills off the locked master visual for a video ad. Must be an identity-preserving edit-capable model: it takes a reference image (image_urls) plus a prompt, so it is the /edit endpoint, not the base text-to-image one. Skill fallback: fal-ai/nano-banana-2/edit",
+          "description": "Default model for prepare-reference-kit, which derives on-model identity reference stills off the locked master visual for a video ad. Must be an identity-preserving edit-capable model: it takes a reference image (image_urls) plus a prompt, so it is the /edit endpoint, not the base text-to-image one. Skill fallback: google/nano-banana-3/edit",
           "minLength": 1
         }
       }

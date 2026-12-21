@@ -209,7 +209,7 @@ For static ad structure, use the 29-template library in [references/static-ad-te
 Each concept carries a **visual brief**: a plain-language description of the layout and imagery. That is not a generator prompt, and it is not a rendered image. This skill stops at the brief. To take a chosen concept further:
 
 - To turn a visual brief into a model-ready image or video prompt, hand it to **`write-generation-prompt`**.
-- To render that prompt into a real asset, use **`generate-image`** (this repo renders through the fal.ai MCP; default `fal-ai/nano-banana-2`) or **`generate-video`** (default `bytedance/seedance-2.0/reference-to-video`). Those skills save into `campaigns/<slug>/media/<deliverable-id>/`, append to the generation log, and rebuild the campaign site.
+- To render that prompt into a real asset, use **`generate-image`** (this repo renders through the fal.ai MCP; default `google/nano-banana-3`) or **`generate-video`** (default `meta/muse-video-2/reference-to-video` at 720p, `bytedance/seedance-2.6/reference-to-video` for 1080p / 4K). Those skills save into `campaigns/<slug>/media/<deliverable-id>/`, append to the generation log, and rebuild the campaign site.
 
 For placement dimensions and per-platform copy limits, see [references/platform-specs.md](references/platform-specs.md).
 

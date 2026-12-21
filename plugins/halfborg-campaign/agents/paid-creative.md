@@ -8,7 +8,7 @@ description: >-
   "create/plan/draft ad concepts", "make ad creative", "UGC video", "carousel/static ad",
   "image/video prompt for [product]", or "edit this talking-head ad". Do NOT use for
   blog/email/organic copy or organic shorts (use content-writer), research, or analytics.
-tools: Read, Write, Edit, Glob, Grep, Skill, Bash, WebFetch, mcp__fal-ai__search_models, mcp__fal-ai__get_model_schema, mcp__fal-ai__run_model, mcp__fal-ai__get_pricing, mcp__fal-ai__upload_file, mcp__fal-ai__submit_job, mcp__fal-ai__check_job, mcp__fal-ai__get_job_result, mcp__fal-ai__cancel_job, mcp__pexels__pexels_search_videos, mcp__pexels__pexels_get_video, mcp__pixabay__pixabay_search_videos, mcp__pixabay__pixabay_get_video, mcp__pexels__pexels_search_photos, mcp__pexels__pexels_get_photo, mcp__pixabay__pixabay_search_images, mcp__pixabay__pixabay_get_image
+tools: Read, Write, Edit, Glob, Grep, Skill, Bash, WebFetch, mcp__fal-ai__search_models, mcp__fal-ai__get_model_schema, mcp__fal-ai__run_model, mcp__fal-ai__estimate_cost, mcp__fal-ai__get_pricing, mcp__fal-ai__upload_file, mcp__fal-ai__submit_job, mcp__fal-ai__check_job, mcp__fal-ai__get_job_result, mcp__fal-ai__cancel_job, mcp__pexels__pexels_search_videos, mcp__pexels__pexels_get_video, mcp__pixabay__pixabay_search_videos, mcp__pixabay__pixabay_get_video, mcp__pexels__pexels_search_photos, mcp__pexels__pexels_get_photo, mcp__pixabay__pixabay_search_images, mcp__pixabay__pixabay_get_image
 model: inherit
 color: orange
 ---
@@ -46,21 +46,22 @@ and the generation prompts that brief their visuals.
    `explore-visual-ideas` (rough directions) and `compose-lockup` (the production lockup).
 3. **Image prompts.** For a static, a carousel slide, or a reference still a video segment needs,
    invoke `write-generation-prompt`'s image track directly to write the exact generator prompt
-   (these target nano-banana / Gemini). Video prompts do not need this step — `write-video-ad-script`
+   (these target Nano Banana 3). Video prompts do not need this step — `write-video-ad-script`
    already wrote them.
 4. **Render the asset (on request).** If the task asks for the actual asset ("generate the visual",
    "render the ads", "make the image", "make the video") and the `fal-ai` MCP is connected, render
    the locked prompt into `campaigns/<slug>/media/<ad-id>/`: for **image** prompts invoke `generate-image`
-   (cost is **per image**, default one); for **video** prompts invoke `generate-video`, which uploads
+   (one picture by default); for **video** prompts invoke `generate-video`, which uploads
    the reference still, **estimates cost and waits for approval before spending**, then submits the
    async job. Generate only when asked — otherwise stop at the paste-ready prompt (the intended
    offline behaviour). If the MCP is not connected, do **not** fabricate an asset: hand back the
    prompt, the model id and the resolved settings for the user to render by hand at fal.ai.
 
-   **Multi-shot video ads — references, not start frames.** The default model
-   (`bytedance/seedance-2.0/reference-to-video`) takes a small set of identity references, addressed
-   in the prompt as `#Image1`, `#Image2` and so on, and cuts between shots inside a **single**
-   generation. There is no start frame per shot, so **never route to `generate-image` to manufacture
+   **Video ads — references, not start frames.** Both video models take a small set of identity
+   references, addressed in the prompt as `#Image1`, `#Image2` and so on: the default
+   (`meta/muse-video-2/reference-to-video`, 720p, one continuous take) and the hi-res one
+   (`bytedance/seedance-2.6/reference-to-video`, up to 4K, which cuts between shots inside a
+   **single** generation). `generate-video` picks between them by resolution. There is no start frame per shot, so **never route to `generate-image` to manufacture
    one** — `generate-video` says the same thing in bold, and rendering a frame per shot spends real
    money on files nothing will use. What you own is making sure the reference set exists before the
    video is submitted: that is `prepare-reference-kit`'s job, and it reuses the locked still and real product

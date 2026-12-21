@@ -123,7 +123,7 @@ and them running the prompts by hand at fal.ai. Present all 2-3 candidate prompt
 combined estimate, not one gate per direction. If they render by hand, take the returned stills back
 and carry on with the pick and the lock exactly as if you had rendered them.
 
-Use its default `fal-ai/nano-banana-2`. One image per direction, one
+Use its default `google/nano-banana-3`. One image per direction, one
 ratio (the campaign's hero or native ratio). These candidates are working inputs, so save them to
 `campaigns/<slug>/media/key-visual/key-visual-candidate-<A|B|C>-v01.png`, and log each one
 (status `candidate`) per the log step in the structure spec.
@@ -223,7 +223,7 @@ master_visual:
   constants: <what must not change across sizes and formats; the anchor still is text-free>
   locked_still: media/key-visual/key-visual-v<NN>.png   # exact versioned path of the locked, TEXT-FREE key visual
   render:
-    model: fal-ai/nano-banana-2
+    model: google/nano-banana-3
     seed: <seed>
     source_url: <fal URL the locked still was downloaded from>
 ```

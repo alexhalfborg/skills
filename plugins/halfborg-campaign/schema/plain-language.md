@@ -53,7 +53,7 @@ a friendlier equivalent. Simplifying one of these is a defect, not a style impro
 - **The verbatim prompt at a render gate**, in a fenced code block, character for character as it
   will be sent. Never a summary, never a tidied version. The user is approving a specific piece of
   text.
-- **The exact model id** — `fal-ai/nano-banana-2`, `bytedance/seedance-2.0/reference-to-video`. It is
+- **The exact model id** — `google/nano-banana-3`, `meta/muse-video-2/reference-to-video`. It is
   what gets billed. You may put a plain gloss beside it once. You may never use the gloss on its own.
 - **The money.** The real estimate, the word "estimate", and how you reached it. Never rounded away,
   never omitted because it is small.
@@ -209,26 +209,26 @@ These carry more weight than the rules above. Copy the register, not the nouns.
 
 **A render gate.**
 
-> ~~Model: `fal-ai/nano-banana-2`. Settings: `aspect_ratio: 1:1`, `num_images: 1`, `seed: 51823`,
-> `output_format: png`. Estimated cost: $0.04 (`get_pricing` × `num_images`, flagged as an
+> ~~Model: `google/nano-banana-3`. Settings: `aspect_ratio: 1:1`, `num_images: 1`, `seed: 51823`,
+> `output_format: png`. Estimated cost: $0.05 (`estimate_cost` on the exact input, flagged as an
 > estimate).~~
 
-> I will make one square picture of the serum bottle on wet stone. About $0.04.
+> I will make one square picture of the serum bottle on wet stone. About $0.05.
 >
 > **Exactly what gets sent**
 > ```
 > A 30ml amber glass serum bottle standing on wet dark stone, …
 > ```
-> Model: `fal-ai/nano-banana-2` (Nano Banana 2)
+> Model: `google/nano-banana-3` (Nano Banana 3)
 > Size: square (1:1) · Pictures: 1 · Starting point: 51823
-> Estimated cost: $0.04 — one picture at $0.039 each. Estimate, not a final figure.
+> Estimated cost: $0.05 — fal's estimate for this exact picture. Estimate, not a final figure.
 >
 > Shall I make it, or would you rather run it yourself at fal.ai?
 
 **A report-back.**
 
 > ~~Wrote `campaigns/acme-2026-08-01-spring/media/banner-ad/banner-ad-idea-03-v01.png` plus 5 others.
-> Model `fal-ai/nano-banana-2/edit`, edit mode. Seeds 4471-4476. Deliverable type banner, ratio 1:1.
+> Model `google/nano-banana-3/edit`, edit mode. Seeds 4471-4476. Deliverable type banner, ratio 1:1.
 > Non-production `idea` outputs pending `pack.mandatories` / `pack.nogos` review and `run-qa`.~~
 
 > Six rough directions for the banner, all square. Open

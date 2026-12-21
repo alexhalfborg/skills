@@ -128,10 +128,10 @@ upload; skip this step.
 Delegate to `generate-image` with the step-3 prompt, the primary ratio, and `num_images = N`, using
 varied seeds so the variations actually differ:
 
-- **Edit mode:** `model: fal-ai/nano-banana-2/edit`, passing the uploaded subject-photo URL as the
+- **Edit mode:** `model: google/nano-banana-3/edit`, passing the uploaded subject-photo URL as the
   single edit input — so it is `#Image1`, and the step-3 prompt cites that handle when it refers to
   the subject.
-- **Text-to-image mode:** `model: fal-ai/nano-banana-2` (no image input).
+- **Text-to-image mode:** `model: google/nano-banana-3` (no image input).
 
 Let `generate-image` resolve the exact fal parameter names via `get_model_schema` — do not hardcode
 them, they differ from other models. If the model id does not resolve, stop and tell the user rather
