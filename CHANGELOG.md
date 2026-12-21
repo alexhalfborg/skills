@@ -1,5 +1,242 @@
 # Changelog
 
+## 0.14.0
+
+**Pictures from the script's own sources, credited on screen.** When a talking-head script links to
+the pages it was researched from, `edit-talking-head` now opens them (`WebFetch`, never an image
+search) and looks for a picture of the thing the speaker is talking about:
+
+- **Only what the page licenses for reuse.** Public domain, CC0, CC BY or the UK Open Government
+  Licence, as stated for that image on the page and never inferred. CC BY-SA, NC and ND, "all
+  rights reserved", nothing stated, and anything credited to a picture agency are refused. A
+  figure's own notice outranks its page's licence (`broll-rules.md` §3.2, reasons in §6).
+- **Shown as a still with the slow zoom**, full frame or framed as in 0.12.0, ranked above stock
+  for its beat, with stock options still offered beside it.
+- **Credit burned in** for the whole beat, top left inside the 4:5 crop, copied from the page
+  (`Fig. 2: Lee et al. 2024, PLOS ONE, CC BY 4.0, cropped`), and a full credits block with links to
+  paste into the post description, which the report says is required, not a courtesy.
+- **Logged as `"source":"reference"`** with a new required `licence` field
+  (`campaign-structure.md`). `run-qa` fails a source image with no licence, a licence outside the
+  four, or a missing or different on-screen credit.
+- **Paid shorts** mark each source image `⚠️ CLAIM CHECK:`, and the face rule still applies. The
+  `paid-creative` agent gains `WebFetch`, which source cards also needed.
+
+The credit line was checked by rendering at HyperFrames 0.9.6; reading licences off real pages has
+not yet been run end to end.
+
+## 0.13.0
+
+**Emphasis on the face, figures that land on the word, and a rhythm check.** `edit-talking-head`
+borrows three ideas from huashu-motion's talking-head method
+(<https://github.com/alchaincyf/huashu-motion>, MIT). These are ideas only: huashu-motion's own
+renderer is not used, and the templates are ours, written for HyperFrames 0.9.6.
+
+- **Highlights and chapter labels on the face.** A sentence that stays on the speaker can now carry
+  a highlight (one to four of their words on a block of the accent) or, on a listicle headline, a
+  chapter label beside the zoom cut. Both are transparent overlays below the chin, inside the 4:5
+  crop and above the captions. Each lands as its word is said, with at most one about every
+  4 seconds, never under the title or on the call to action. Files are
+  `compositions/<id>-overlay<N>-vNN.html` (`campaign-structure.md` §3.1, `hyperframes.md` §6.5,
+  `graphic-cards.md` part 2).
+- **Count-up figure card.** The figure counts up from the cut and settles on the exact figure as it
+  is spoken, keeping its own symbols and separators. The card is never blank while it waits.
+- **Rhythm check.** The plan flags any stretch of more than about 4 seconds on the face with nothing
+  new, and cutaways that are all the same length, with a suggestion for each. It never fills them on
+  its own.
+- **Contrast rule.** Text on brand colours (title, caption highlight, cards, highlights) is chosen by
+  the WCAG ratio worked out from `design.md` (`hyperframes.md` §5.1): 4.5:1 for text on the accent,
+  3:1 for the accent as large type on the dark. This replaces "when the accent is light".
+- **Motion rule.** Templates animate only transforms and opacity, and never read the clock or
+  random numbers, so two renders match frame for frame.
+
+Checked by rendering at HyperFrames 0.9.6 over a synthetic take; two-line highlights and chapter
+titles were not rendered.
+
+## 0.12.0
+
+**Stock photos with a slow zoom when stock video runs out.** In `edit-talking-head`, a b-roll beat
+left with fewer than two usable clips now gets a stock photo search too, on Pexels
+(`pexels_search_photos`) and Pixabay (`pixabay_search_images`), in the same order as for video:
+
+- **Every still moves:** one slow, even zoom across its beat (a push in to 1.08 times, or a pull out),
+  set in the edit file's timeline. The face and stock clips never get it, and zoom cuts stay hard
+  cuts.
+- **Full frame or framed, decided by size.** A photo big enough to fill 1080×1920 at the top of the
+  zoom fills the frame. A smaller one zooms whole and sharp inside the 4:5 crop, over a blurred,
+  darkened copy of itself. A standard Pixabay key returns photos only up to 1280px on the long side,
+  so Pixabay stills are framed, which keeps them sharp. Anything under 1280px is rejected.
+- **Same rules as clips:** the same rejects (text, logos, `nogos`, faces on paid shorts) plus
+  illustrations and posed looks to camera, the same credit and `source_url` in the log, saved as
+  `<id>-broll<N>-v<NN>.jpg`. A still is the second step of the fallback list, after a second clip
+  search. Reaction moments skip it.
+- **Contracts.** `campaign-structure.md` lists a `.jpg` `broll`; `hyperframes.md` gains section 6.4,
+  checked by rendering at HyperFrames 0.9.6; the `content-writer` and `paid-creative` agents gain the
+  four photo tools.
+
+## 0.11.0
+
+**Talking-head shorts get a title, a shape, graphics and zoom cuts.** `edit-talking-head` now edits
+to house conventions, all checked by rendering at HyperFrames 0.9.6:
+
+- **An opening title.** The short's hook appears from the first frame in a solid box of the brand's
+  accent colour and typeface, for 3 to 5 seconds. It sits low in the middle of the frame, inside the
+  part a 4:5 feed crop keeps. The line is the one picked in `content/<id>-hooks.md` or the script;
+  with none picked, `write-hook` is called inline and its options go to the approval stop.
+- **Sentence by sentence.** Each sentence opens on the speaker, then cuts to one or more cutaways
+  until it ends. The hook, listicle headlines, the turn and the call to action stay on the face. This
+  replaces the old pacing rules (a cutaway every 3 to 6 seconds, at most 40% of the runtime).
+- **Graphic cards,** drawn by HyperFrames in the brand's colours at no cost: a figure, a phrase, a
+  reaction emoji (Noto Color Emoji), a bar chart, a step diagram, and a source card (a mock newspaper
+  or web page) for an article or study the speaker cites. A card shows only what was said or
+  published. Charts are drawn to scale from zero, and source cards copy the headline exactly, never
+  the publication's logo, design or a screenshot. Templates are in the new
+  `skills/edit-talking-head/references/graphic-cards.md`.
+- **Zoom cuts.** On a single-angle take, a hard cut in to 1.2 times on listicle headlines, key words
+  and jump cuts that land on the face, and back out again.
+- **Captions** are one fixed size (64px) instead of shrinking on long phrases, grouped at 14
+  characters or fewer, and sit lower in the frame, below the title.
+- **No meme GIFs or borrowed clips,** with the reasons in `broll-rules.md` section 6 and a fallback
+  order for beats that stock cannot fill.
+- **Contracts.** `campaign-structure.md` section 3.1 adds the graphic card files; `write-hook` lists
+  `edit-talking-head` as an inline caller.
+
+## 0.10.0
+
+**Instagram and Threads posts, drafted and posted.** Three new skills, the first time the engine can
+put anything live:
+
+- **`write-instagram-post`** drafts an organic feed post, a single picture or a carousel of up to
+  ten slides: the caption in the brand's voice, the opening line before "…more" (from `write-hook`),
+  3 to 5 hashtags, alt text for every picture, and the pictures themselves at a feed shape (4:5 by
+  default). New pictures go through `generate-image` or `compose-lockup` and their usual cost stops;
+  ffmpeg then makes the JPEG copies Instagram accepts. Everything lands in `content/<id>.md`, with the
+  caption in a fenced block so a line opening on a hashtag cannot turn into a heading. It never posts.
+- **`write-threads-post`** drafts a Threads post: text only (with one link preview), a single
+  picture, or a carousel of up to twenty. The text is counted in UTF-8 bytes against Threads' 500
+  (emoji cost more than one), with at most five links and one topic tag set as the post's tag, never
+  as a hashtag in the text, where the first one would silently become the tag. PNG posts as it is,
+  and pictures made for the Instagram post can be reused. Same file shape, so `publish-social` reads
+  both alike.
+- **`publish-social`** posts a finished draft to the brand's Instagram or Threads account, after a yes for
+  **that one post**: a sentence saying it goes public and cannot be undone, then the exact caption,
+  the pictures in order, the alt text, the account and the AI-label setting. There is no batch
+  approval. It refuses when the connected account is not the brand's own handle, when the final
+  check found a FAIL on the post, or when the draft breaks a limit, and it posts the file exactly as
+  written. It never deletes, schedules or cross-posts a post (the Threads option to share to
+  Instagram Stories is never used). Not set up, it hands back the text and pictures to post from the
+  app.
+- **Posting needs a token, not a sign-in.** Meta's official MCP servers cannot post organically, so
+  posting uses the `@mikusnuz/meta-mcp@2.2.2` server with four new optional settings,
+  `instagram_access_token`, `instagram_user_id`, `threads_access_token` and `threads_user_id`.
+  Each token lasts about 60 days;
+  `skills/publish-social/references/meta-setup.md` walks through getting and renewing it, and
+  `/halfborg-campaign:setup-engine` now reports which accounts posting is connected to. Meta fetches
+  each picture from a web address, which comes from fal's free upload: no fal spend.
+- **One home for the limits.** The new `schema/social-platforms.md` holds every organic limit
+  (picture format, size and shape, caption length, hashtags, @mentions, carousel size, alt text),
+  each with its source and the date it was checked. Drafting, posting and QA all read it.
+- **Brand packs gain an optional `social` block**: the brand's handles (never a credential) and
+  hashtag rules, `always` and `never`. `/halfborg-campaign:setup-brand` asks for them.
+- **Contracts.** `campaign-structure.md` adds the `slide` role, the `4x5` ratio, JPEG format copies
+  logged as `"source":"derived"`, and a `publish` log event (post id and link exactly as Instagram
+  returned them) followed by `status: final` on each posted picture. `run-qa` gains platform checks
+  for social posts; the campaign page shows a "posted" badge linking to the live post; `write-brief`
+  maps Instagram and Threads channels to `write-instagram-post` and `write-threads-post` entries. The fal rule now reads "only
+  `generate-image` and `generate-video` spend on fal", which is what it always meant: other skills
+  already used the free upload.
+
+No agent can post: none carries a publishing tool, so posting only happens in the main conversation.
+Facebook, Reels, Stories, video and chains of Threads replies come later.
+
+## 0.9.0
+
+**Stock b-roll from Pixabay.** Pexels stopped issuing new API keys in late 2026, so new users
+could no longer turn on stock search for `edit-talking-head`. Pixabay's keys are still free and
+immediate, so it joins as a second library:
+
+- A new optional `pixabay_key` setting and a `pixabay` MCP server
+  (`@hanoak/pixabay-mcp-server@1.0.1`, from the same author as the Pexels server).
+- With one library connected, the skill searches that one. With both, it searches Pexels first and
+  tops up any beat with fewer than three usable clips from Pixabay. With neither, each cutaway still
+  comes with a search link, which now points at Pixabay.
+- Pixabay has no portrait filter for video, so the skill asks only for clips at least 1920 high
+  (upright HD, or 4K landscape) and checks the real renditions before offering one.
+- Pixabay clips are logged with `"source":"pixabay"`, the clip's page and the creator, exactly like
+  Pexels clips. `run-qa` and the campaign page treat both libraries the same.
+- Clips you download yourself and drop in are now checked like any other pick (resolution, length,
+  a frame for the face rule) and logged with their library and creator.
+
+Existing Pexels keys keep working. Setup, the README and `/halfborg-campaign:setup-engine` now point
+new users at Pixabay and stop suggesting a Pexels key.
+
+To use it, add a free Pixabay key under `/plugin` → **Installed** → **Halfborg Campaign Engine**:
+log in at <https://pixabay.com/api/docs/> and copy the key shown there. A library without a key
+shows as a failed server in `/mcp`; nothing else is affected.
+
+## 0.8.0
+
+**New skill: `edit-talking-head`.** Hand it a vertical talking-head take filmed on a phone and it
+turns the take into a short that is ready to post:
+
+- the pauses, ums and false starts are cut out
+- stock b-roll is placed over the jump cuts and the concrete moments
+- captions in the brand's typeface and accent colour light up word by word
+- the 1080×1920 MP4 is rendered locally
+
+It stops once, before anything is downloaded or rendered, to show the cut and every cutaway
+(thumbnails on the campaign page). The hook, the turn and the call to action stay on the speaker's
+face.
+
+- **Free and local.** It transcribes on the user's own machine (Parakeet, a one-time download it
+  asks about first) and renders with HeyGen's open-source HyperFrames, pinned to `0.9.6` and
+  fetched by `npx`. Nothing is billed. HyperFrames' own paid cloud services are never used.
+- **Stock from Pexels**, through a new optional `pexels_key` setting (the engine's only key, since fal is now a sign-in) and a `pexels` MCP server
+  (`@hanoak/pexels-mcp-server@1.0.2`). Without a key, each cutaway comes with a search link to pick
+  by hand. A stock clip is never used without its creator on record. Paid shorts never use stock
+  footage of a recognisable person.
+- **AI-generated cutaways** are offered only where stock cannot show the idea. They go through
+  `generate-video` and its cost question, as before.
+- **Without Node** it plans and fetches as normal, then hands back the cut list and the clips to
+  assemble in any editor.
+
+**The campaign record learns about media nobody generated.**
+
+- New filename roles: `aroll` (a recorded take), `broll` (a cutaway) and `edit` (the HyperFrames
+  project folder, which is a working folder and not a media file).
+- Two optional log fields: `source` (`user`, `pexels`) and `credit`.
+- `run-qa` now fails a stock clip logged without a creator or link, fails a recognisable stock face
+  on a paid short, and checks brand names in burned-in captions.
+- `build-site` shows the stock creator where a model name would go.
+
+`content-writer` and `paid-creative` can both call the new skill. `content-writer` gains `Bash` to
+do so.
+
+No upgrade steps. To use stock b-roll, add a free Pexels key under `/plugin` → **Installed** →
+**Halfborg Campaign Engine**. Until one is set, `/mcp` lists the stock-footage server as failed;
+nothing else is affected.
+
+## 0.7.0
+
+**New skill: `write-hook`.** Hand it any organic piece and it suggests up to five ranked hooks for
+the surface it is going out on: an email's subject line paired with preview text, an article's
+headline, a social post's first line, a YouTube video's title, or a short's single line that works
+on the first frame and as its title. Each option is a different angle, ranked with a reason, and
+paid off by the content; a stronger hook the piece has not yet earned is set aside with what the
+piece would need to add. It never predicts open or click rates.
+
+- It runs with or without a brand or campaign, and says what it could not check. Inside a campaign
+  a direct request writes `content/<id>-hooks.md` against the piece it was run on, and puts the
+  picked line into the piece only when asked.
+- It takes pasted text, a file, a campaign piece, a web link, a script or a video file. From a video
+  file it samples frames with ffmpeg; it cannot hear the audio and asks for a transcript when the
+  piece is carried by speech.
+- **The subject-line method moved out of `write-email`** into `write-hook`, which `write-email` now
+  calls for every email. `write-personal-post` and `write-customer-story` call it too, so every
+  article now comes back with headline options and the top pick as its H1.
+- Paid hooks are unchanged and stay with `write-ad-creative` and `write-video-ad-script`.
+
+No upgrade steps.
+
 ## 0.6.0
 
 **fal is now a sign-in, not a key.** The plugin's `fal-ai` server points at fal's own OAuth relay,

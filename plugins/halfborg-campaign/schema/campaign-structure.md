@@ -96,14 +96,28 @@ log's `register` events are the sub-id registry.
   - `idea` — a `explore-visual-ideas` ideation variation
   - `ref` — an identity reference still (a `prepare-reference-kit` artifact) bound as a `#ImageN` reference
     and recorded in the consuming render's `refs` (section 4)
+  - `aroll` — recorded footage a person supplied (a talking-head take), copied in by
+    `edit-talking-head`. The `-v<NN>` counts takes: a re-record is `v02`
+  - `broll` — a cutaway laid over the A-roll: stock footage fetched by `edit-talking-head`, a stock
+    still (`.jpg`) it fetched to animate with a slow zoom when no clip fitted, or a clip
+    `generate-video` rendered for that beat
+  - `edit` — the edit project folder `edit-talking-head` works in (section 3.1). A folder, not a
+    media file
+  - `slide` — one picture of a carousel social post, in posting order. A single-image post has no
+    role token: its one picture is the deliverable's primary artifact
 - **seq** — distinguishes siblings of the same role: letters for candidates (`A`, `B`, `C`),
-  numbers fused to the role for clips (`clip1`, `clip2`), two-digit numbers for ideas (`idea-01`),
-  and a short descriptive slug for setup frames (`setup-guilt-receipts`) and reference stills
-  (`ref-serum-bottle`).
-- **ratio** — `1x1`, `9x16`, `16x9`… only when a deliverable ships multiple ratios.
+  numbers fused to the role for clips, cutaways and slides (`clip1`, `clip2`, `broll3`, `slide2`), two-digit numbers
+  for ideas (`idea-01`), and a short descriptive slug for setup frames (`setup-guilt-receipts`) and
+  reference stills (`ref-serum-bottle`).
+- **ratio** — `1x1`, `4x5`, `9x16`, `16x9`… only when a deliverable ships multiple ratios.
 - **v\<NN\>** — mandatory on every media file. Two digits, starting `v01`. Increment when
   regenerating the **same logical artifact** (a re-roll, a fix, a re-lock). A different concept,
   angle, or clip is a new role/seq at `v01`, not a version bump.
+- **ext** — the file's real format. A **format derivative** of an existing file (a JPEG made from a
+  PNG render, because a platform accepts only JPEG) keeps the source's stem and version and changes
+  only the extension: `post-v02.png` → `post-v02.jpg`. It is a new file, never a replacement, and is
+  logged with `"source":"derived"` (section 4). A changed picture is a new version of the render,
+  never a re-made derivative.
 
 **Never overwrite, never delete.** A new generation is always a new file; supersession is recorded
 in the log (section 4), not by removing files. This is what lets a marketing manager and art
@@ -120,7 +134,40 @@ media/AD-R1-b/AD-R1-b-setup-guilt-receipts-v01.png
 media/AD-R1-b/AD-R1-b-ref-serum-bottle-v01.png
 media/AD-R1-b/AD-R1-b-clip2-v01.mp4
 media/banner-ad/banner-ad-idea-03-v01.png
+media/short-03/short-03-aroll-v01.mp4
+media/short-03/short-03-broll2-v01.mp4
+media/short-03/short-03-broll4-v01.jpg
+media/short-03/short-03-v02.mp4
+media/ig-launch/ig-launch-slide1-v01.png
+media/ig-launch/ig-launch-slide1-v01.jpg
+media/ig-launch/ig-launch-slide2-v02.png
 ```
+
+### 3.1 The edit project folder
+
+`edit-talking-head` assembles a short in a HyperFrames project folder beside the footage it cuts:
+`media/<id>/<id>-edit/`. The folder is a working space, not a media file, so the grammar above
+governs only the versioned files inside it that record an edit:
+
+```
+media/short-03/short-03-edit/
+  short-03-edit-v01.html          the edit: which parts of the take are kept, where each cutaway sits,
+                                  the opening title, the zoom cuts and where each overlay sits
+  short-03-edit-v02.html          a re-edit is a new file, never a rewrite of v01
+  compositions/
+    short-03-captions-v01.html    the captions for edit v01
+    short-03-graphic3-v01.html    the graphic card at beat 3 of edit v01
+    short-03-overlay5-v01.html    the overlay (a highlight or chapter label on the face) numbered 5
+                                  in edit v01
+  transcript-aroll-v01.json       word timings for take v01
+  options/                        option thumbnails shown on the campaign page while picking cutaways
+```
+
+The rest of the folder (`hyperframes.json`, `package.json`, `compositions/components/`) is
+HyperFrames' own scaffolding. An edit file reaches the footage as `../<id>-aroll-v01.mp4`, so the
+take and the cutaways stay where every other media file lives and are never copied. The rendered
+short is not in the folder: it is `media/<id>/<id>-v<NN>.mp4`, and its version matches the edit file
+that produced it.
 
 ## 4. The generation log
 
@@ -139,9 +186,10 @@ and 5.
 
 | event | meaning | additional fields |
 |---|---|---|
-| `generate` | an artifact was created | `file` (campaign-root-relative, forward slashes — required), `status` (`candidate` or `iteration` — required), `role`, `parent` (pipeline id, for sub-ids), `prompt` (full text, newlines as `\n`) or `prompt_ref` (path#anchor of a prompt doc), `refs` (the reference images this render bound to — see below), `model`, `seed`, `source_url`, `cost_usd`, `notes` |
+| `generate` | an artifact was created | `file` (campaign-root-relative, forward slashes — required), `status` (`candidate` or `iteration` — required), `role`, `parent` (pipeline id, for sub-ids), `prompt` (full text, newlines as `\n`) or `prompt_ref` (path#anchor of a prompt doc), `refs` (the reference images this render bound to — see below), `model`, `seed`, `source_url`, `cost_usd`, `source`, `credit`, `notes` |
 | `register` | a pipeline sub-id now exists | `parent` (required), `title`, `format`, `channel`, `funnel_stage` |
 | `status` | promotion/demotion of an existing file | `file` (required), `status` ∈ `locked` / `final` / `superseded` / `rejected` (required), `reason` |
+| `publish` | a post went live on a platform | `platform` (`instagram`, `threads` — required), `account` (the handle it went out on, as the platform returned it — required), `files` (the posted pictures, in posting order, `[]` for a text-only post — required), `post_id` and `permalink` (exactly as the platform returned them — required), `caption_ref` (the `content/<id>.md` the caption came from — required), `ai_label` (whether the AI-info label was applied), `notes` |
 | `note` | free-form annotation | `notes` (required), `file` optional |
 
 Entries reconstructed after the fact (migrations) add `"backfilled": true`.
@@ -164,6 +212,29 @@ handle field.
 A render that cites `#Image2` in its prompt and has no `refs` is a render nobody can reproduce, which
 is the whole reason the field exists.
 
+**`source` and `credit` — media nobody generated.** Not every file in `media/` came out of a model.
+A take the user recorded and a stock clip fetched from a library are logged with a `generate` event
+like anything else, so they appear on the campaign page and QA can trace them, but with no `model`
+and no `prompt`:
+
+- `source` names where the file came from: `user` for footage a person supplied, the stock
+  library it came from, `pexels` or `pixabay`, `reference` for an openly licensed image taken from a
+  page the script cites (`edit-talking-head`), or `derived` for a format derivative (section 3)
+  made from another file in the campaign, which is named in `refs[0]`. Absent means generated, which
+  is every entry written before this field existed. A `derived` entry has no `credit`, and
+  `cost_usd` is `0`.
+- `credit` is the creator's name exactly as the library gave it, followed by the library
+  (`"Jane Doe on Pexels"`, `"Sam Lee on Pixabay"`). Required whenever `source` is a stock library.
+  Neither library demands attribution, but Pexels' API terms ask for credit where possible, and a
+  stock clip with no recorded creator is one nobody can credit later.
+- `source_url` is the library's page for the clip, not the file link, so a person can open it and
+  check the licence. `cost_usd` is `0`.
+- For `reference`, `credit` is the line burned into the video, exactly as it appears
+  (`"Fig. 2: Lee et al. 2024, PLOS ONE, CC BY 4.0, cropped"`), `source_url` is the page the image
+  and its licence were read from, and `licence` is required: the licence as the page states it, and
+  where (`"CC BY 4.0, stated in the article's copyright notice"`). Only public domain, CC0, CC BY and
+  the UK OGL are ever logged; anything else was never fetched.
+
 **Status model.** A file is born `candidate` (options awaiting a pick, ideation) or `iteration`
 (a working generation). Promotion is a `status` event: `locked` for anchors/reference inputs the
 campaign binds to, `final` for a shippable deliverable. Demotion: `superseded`, `rejected`. The
@@ -171,11 +242,22 @@ current status of a file is its most recent log event; a new `locked` event for 
 implicitly supersedes the previous lock. **No `latest`/`final` file copies** — pointers in docs
 (e.g. `message.md` `master_visual.locked_still`) name the exact versioned path.
 
+**A published post.** Publishing is recorded twice, because it is two facts: one `publish` event for
+the post (where it went and the link to it), then one `status` → `final` line per posted file, so the
+file's own status says it shipped. `post_id` and `permalink` are what the platform returned, never
+composed from a pattern; a post whose link did not come back is logged with the `post_id` alone and
+says so in `notes`. A post taken down afterwards is not un-logged: each of its files gets a `status`
+→ `superseded` line whose `reason` says it was removed from the platform and by whom.
+
 Example lines:
 
 ```json
 {"ts":"2026-07-08T16:26:00+08:00","event":"generate","skill":"generate-video","deliverable":"AD-R1-b","parent":"paid-funnel","role":"clip","file":"media/AD-R1-b/AD-R1-b-clip1-v01.mp4","prompt_ref":"content/AD-R1-b-scripts.md#segment-1","refs":["media/key-visual/key-visual-v02.png","brands/lumen/assets/serum-bottle.jpg"],"model":"bytedance/seedance-2.0/image-to-video","cost_usd":0.62,"status":"iteration"}
 {"ts":"2026-07-09T07:00:00+08:00","event":"status","skill":"write-message","deliverable":"key-visual","file":"media/key-visual/key-visual-v02.png","status":"locked","reason":"re-rolled full-bleed, removed inner-border artifact"}
+{"ts":"2026-11-04T10:12:00+08:00","event":"generate","skill":"edit-talking-head","deliverable":"short-03","role":"broll","file":"media/short-03/short-03-broll2-v01.mp4","source":"pexels","source_url":"https://www.pexels.com/video/1234567/","credit":"Jane Doe on Pexels","cost_usd":0,"status":"iteration","notes":"beat 2, over \"the dashboard you check every morning\""}
+{"ts":"2026-11-12T09:40:00+08:00","event":"generate","skill":"write-instagram-post","deliverable":"ig-launch","role":"slide","file":"media/ig-launch/ig-launch-slide1-v01.jpg","source":"derived","refs":["media/ig-launch/ig-launch-slide1-v01.png"],"cost_usd":0,"status":"iteration","notes":"publish-ready JPEG, 1080x1350"}
+{"ts":"2026-11-12T10:05:00+08:00","event":"publish","skill":"publish-social","deliverable":"ig-launch","platform":"instagram","account":"acmeskin","files":["media/ig-launch/ig-launch-slide1-v01.jpg","media/ig-launch/ig-launch-slide2-v02.jpg"],"post_id":"17890000000000000","permalink":"https://www.instagram.com/p/AbC123xYz/","caption_ref":"content/ig-launch.md","ai_label":true}
+{"ts":"2026-11-12T10:05:01+08:00","event":"status","skill":"publish-social","deliverable":"ig-launch","file":"media/ig-launch/ig-launch-slide1-v01.jpg","status":"final","reason":"published to Instagram"}
 ```
 
 **Skill names in old logs.** `skill` records the producing skill's name verbatim, and those names
@@ -230,6 +312,18 @@ One `.md` per deliverable:
   `content/<pipeline-id>-prompts.md`; per-ad prompt docs `content/<sub-id>-prompts.md`. A video
   ad's generation prompt is not its own doc: `write-video-ad-script` appends it to the scripts doc under
   `## Generation prompts`, so a `-prompts.md` holds image prompts.
+- Hook options: `content/<id>-hooks.md`, written by a direct `write-hook` run on deliverable `<id>`
+  and logged against that same id. Not a deliverable of its own, so it never needs a manifest entry.
+  Re-runs add a round below the last rather than replacing it.
+- Cut and cutaway plan: `content/<id>-broll-plan.md`, written by `edit-talking-head` at its
+  approval stop and logged against `<id>`. A re-edit adds a round below the last.
+- Social posts: `content/<id>.md` like any asset entry, but with YAML frontmatter that
+  `publish-social` reads without the conversation that wrote it (the platform, the format, the
+  pictures in posting order with their alt text) and the caption in a fenced block under
+  `## Caption`, exactly as it will be posted. The fence is load-bearing: a caption line opening on a
+  hashtag would otherwise render as a heading. The shape is owned by `write-instagram-post` (and its
+  `write-threads-post`, and later siblings for other platforms); the limits it is drafted to are
+  `${CLAUDE_PLUGIN_ROOT}/schema/social-platforms.md`.
 - No brand-name prefixes — the campaign folder already scopes them.
 
 Text files are **not** filename-versioned; they are edited in place and git carries their history.
