@@ -56,6 +56,10 @@ identity-reference gaps between the approved script and the render.
   Yes and you cannot identify the voice skill, ask before writing those lines. If
   Voice is No, you do not need the pack.
 
+- **The other concepts in the same stage**, when this ad came from a batch
+  (`content/<pipeline-id>-concepts.md`, and any scripts already written). You need their opening
+  frames; see "Cut variety" below.
+
 If no concept is provided, do not invent one. Ask for it, or point the user to
 `write-ad-creative`.
 
@@ -239,6 +243,13 @@ best ones illustrate the line of voiceover they sit under.
 slow and single-vector, and do not stack a move onto a size change onto an angle
 change in one shot. Variety comes from cutting between shots, not from doing
 everything at once inside one.
+
+**The opening shot is what makes this a different ad.** Across concepts in one stage, no two scripts
+may open on the same subject in the same setting at the same size and angle. Meta compares video
+thumbnails when it judges how varied a set of ads is
+(`${CLAUDE_PLUGIN_ROOT}/schema/ad-distinctness.md`), and people decide on the first frame too. Lettered
+variants of one concept are exempt unless the opening is the thing being tested. If this script opens
+like a sibling, change the shot, not the caption over it.
 
 **Pre-lock self-check.** Before stamping `Status: Script`, emit the grammar as a
 table and confirm the rule passes:

@@ -108,7 +108,8 @@ The manifest distinguishes these, and picking the right one matters.
   artifacts. Paid-social ads is the case: `pipeline: ads` runs `write-ad-creative` (campaign mode), then
   `write-video-ad-script`, then `prepare-reference-kit` for any identity-reference gaps, then `generate-video`. It
   owns the Reach / Trust / Sell fan-out. `write-brief` must not enumerate individual ads; the
-  pipeline decides the concrete assets.
+  pipeline decides the concrete assets. Its statics skip the script: `prepare-reference-kit` makes an
+  ad's own scene when the concept calls for one, and `compose-lockup` sets the headline.
 
 One helper sits alongside both shapes rather than being one: `write-hook`, which owns the line that
 earns attention for organic content (an email's subject and preview, an article's headline, a
@@ -206,6 +207,9 @@ Validate against the schema, silently fix failures, and never show a user a vali
 - Organic social posts (picture shape and format, caption length, hashtag and @mention counts,
   carousel size, alt text) against `${CLAUDE_PLUGIN_ROOT}/schema/social-platforms.md`, the one home
   for those numbers.
+- Whether two paid ads are genuinely different, how many to make, what an ad's own scene may change,
+  and how to read ad results against `${CLAUDE_PLUGIN_ROOT}/schema/ad-distinctness.md`. It also
+  records which claims about Meta are documented and which are only practitioner opinion.
 - Phase readiness and routing against `${CLAUDE_PLUGIN_ROOT}/schema/preflight.md`.
 - Everything said to the user against `${CLAUDE_PLUGIN_ROOT}/schema/plain-language.md`. The engine's
   words are for its files; the person reading them is a marketer. The contract carries the
@@ -263,7 +267,8 @@ the phase that writes it and the phases that read it.
   for statics, edit-burned captions for video. For video, the identity references the model binds to
   are prepared by `prepare-reference-kit` off that same locked still (reuse-first; it generates only
   ad-scoped props/settings, never a recurring subject the master visual never locked — that is
-  re-locked in `write-message`).
+  re-locked in `write-message`). A paid static may sit in its **own scene** (role `base`), derived
+  from the locked still: the subjects, palette, motif and `constants` hold, the setting moves.
 - Brand design tokens (typeface, colour hex) live in `brands/<id>/design.md`, written by
   `/halfborg-campaign:setup-brand`, not baked into the anchor or hardcoded in an engine skill.
   `compose-lockup` and `explore-visual-ideas` read the typeface name and hexes from there; `build-landing-page`

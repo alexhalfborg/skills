@@ -2,7 +2,7 @@
 name: compose-lockup
 description: >-
   Compose a production typographic lockup: read a campaign's locked text-free key visual, art-direct the headline onto it via a named layout archetype, then critique the render against a legibility / safe-area / crop checklist and reroll before exporting the finished laid-out static (ad, banner, poster, key visual). Use whenever the user wants the finished, headline-on-image deliverable rather than a rough idea or a raw generation: "make the Trust static", "compose the banner", "lay the headline onto the key visual", "produce the poster", "build the static for [deliverable]", "add the tagline to the master visual". Reads
-  campaigns/<slug>/docs/message.md (the tagline, master_visual.headline_lockup / composition / palette, and the text-free locked_still), brands/<id>/design.md (typeface name + colour hex), the deliverable id / ratio / headline / channel / format from the manifest entry or a log-registered pipeline sub-id or the invocation, and its own references/art-direction.md (the analysis schema, archetype catalogue, and critique checklist). Delegates the render to generate-image with the google/nano-banana-3/edit model — the key visual is the reference image and the headline text, typeface and colour go in the prompt — then reads the rendered PNG back, scores it against the checklist (channel-aware safe area, crop survival, legibility, face clearance) and rerolls on a hard fail before writing the result to campaigns/<slug>/media/<id>/. Do NOT use to invent or vary the visual CONCEPT or tagline (that is write-message, read-only here); to explore rough visual directions with approximate in-image text (that is explore-visual-ideas' idea batches); to raw-render a generative image or the key visual itself with no headline (that is generate-image); or to build a working web page (that is build-landing-page). This lays the real headline onto an existing key visual; it is the production counterpart to explore-visual-ideas' ideation.
+  campaigns/<slug>/docs/message.md (the tagline, master_visual.headline_lockup / composition / palette, and the text-free locked_still), a paid ad's own locked text-free scene when it has one (role `base`, from prepare-reference-kit) in place of the locked_still, brands/<id>/design.md (typeface name + colour hex), the deliverable id / ratio / headline / channel / format from the manifest entry or a log-registered pipeline sub-id or the invocation, and its own references/art-direction.md (the analysis schema, archetype catalogue, and critique checklist). Delegates the render to generate-image with the google/nano-banana-3/edit model — the key visual is the reference image and the headline text, typeface and colour go in the prompt — then reads the rendered PNG back, scores it against the checklist (channel-aware safe area, crop survival, legibility, face clearance) and rerolls on a hard fail before writing the result to campaigns/<slug>/media/<id>/. Do NOT use to invent or vary the visual CONCEPT or tagline (that is write-message, read-only here); to explore rough visual directions with approximate in-image text (that is explore-visual-ideas' idea batches); to make a paid ad's own scene (that is prepare-reference-kit); to raw-render a generative image or the key visual itself with no headline (that is generate-image); or to build a working web page (that is build-landing-page). This lays the real headline onto an existing key visual; it is the production counterpart to explore-visual-ideas' ideation.
 ---
 
 # Compose lockup — headline onto the key visual, as a shippable static
@@ -13,8 +13,15 @@ The difference from the old blind pass is that this skill **looks before it prom
 
 The render is done by **Nano Banana 3 Edit** (`google/nano-banana-3/edit`, via `generate-image`), an image-**edit** model chosen for typography and layout: it takes the locked key visual as the reference and adds the headline where the prompt asks, while keeping the rest of the picture essentially unchanged. It renders the exact headline text crisply and preserves the subject and composition far better than a from-scratch generative pass.
 
+**"The key visual" below means the picture this deliverable uses.** For most deliverables that is the
+campaign's `locked_still`. A paid ad may have its own scene instead, resolved in step 1. Every rule in
+this file and in `references/art-direction.md` about preserving the key visual or the locked still
+applies to whichever picture was resolved.
+
 Where the neighbours sit:
 
+- `prepare-reference-kit` makes a paid ad's own text-free scene when its concept calls for one. This
+  skill uses that picture; it never makes one.
 - `write-message` locks the **text-free** key visual and writes the `headline_lockup` spec. Read-only here — never re-imagine the concept or reword the tagline.
 - `explore-visual-ideas` makes **rough, non-production** idea variations with approximate in-image text, as `idea` files. That is ideation. This skill is production: the agreed headline, on the locked key visual, as the deliverable's primary artifact.
 - `run-qa` is the independent drift-and-compliance gate. Layer 3 here is a **producer-side pre-check** that uses QA's Family-3 vocabulary so it does not hand QA avoidable defects — it does **not** replace QA, which still runs before anything ships.
@@ -51,15 +58,28 @@ conversation.
    entry (`campaigns/<slug>/system/manifest.yaml`) for this `id`, **or a log-registered pipeline
    sub-id** (paid-social statics arrive as `register` events in the generation log — their `format`
    and `funnel_stage` live there, not in a manifest asset entry), **or** from how the user invoked the
-   skill, otherwise default the ratio to the key visual's native ratio.
+   skill, otherwise default the ratio to the key visual's native ratio. For a paid ad, also read its
+   block in `content/<pipeline-id>-concepts.md`: the headline and the `Scene` line are there.
+4. **Which picture.** Not a paid ad: the `locked_still`. A paid ad: resolve it in the order given in
+   `${CLAUDE_PLUGIN_ROOT}/schema/ad-distinctness.md` section 4 (its own locked `base`, then its `-a`
+   sibling's, then the `locked_still`). Two cases need a word with the user first:
+   - The concept says `own scene` and no `base` exists yet. Do not quietly use the main picture. Say
+     this ad was planned with its own scene, and ask whether to make that first (a render they will
+     approve) or go ahead on the campaign's main picture.
+   - Another ad in the same stage already uses the main picture. Say the two will look like the same
+     ad to most people, and offer a scene for this one.
+
+   A concept with no `Scene` line was written before this existed: use the `locked_still` and carry on.
+   A `type only` concept has no picture to set a headline on, so it does not belong here.
 
 ## 2. Analyse the key visual (Layer 1 — read the photo)
 
-Before writing any prompt, `Read` the `locked_still` and emit the **key-visual analysis** block
+Before writing any prompt, `Read` the picture resolved in step 1.4 and emit the **key-visual analysis** block
 defined in `references/art-direction.md` §A: the text-free verdict, subject/face zone, the ranked
 negative-space zones, whether they match `composition`'s declared reserved area, the headline-zone
 backdrop tone, light direction, and legibility risks. It is a qualitative, thirds-based read — never
-fabricate exact luminance numbers, pixel boxes, or hex codes.
+fabricate exact luminance numbers, pixel boxes, or hex codes. On an ad's own scene, `composition` in
+`message.md` describes a different picture, so take the headline zone from the pixels and the concept.
 
 Two of its lines are gates. **Text-free verdict:** if the still already carries a baked
 headline/logo/tagline, stop — that is the upstream bug this skill exists to avoid; do not lay a second
@@ -114,7 +134,7 @@ and hoping:
 ## 5. Render via generate-image (Nano Banana 3 Edit)
 
 First upload the key visual: `generate-image` / Nano Banana 3 Edit consume a reference **image URL**,
-not a local path. Upload the `locked_still` via `mcp__fal-ai__upload_file` to get a fal-hosted URL,
+not a local path. Upload the resolved picture via `mcp__fal-ai__upload_file` to get a fal-hosted URL,
 **every run** — never assume a URL from a previous invocation is still valid.
 
 Then delegate to `generate-image` with:
@@ -151,7 +171,7 @@ critique you did not do.
 
 **Offline path (preserved exactly).** If the fal MCP is not connected, `generate-image` renders
 nothing and hands back the prompt, model and settings. Do the same here: hand back the step-4 prompt,
-the chosen archetype and target zone, the resolved settings, and the local `locked_still` path to run
+the chosen archetype and target zone, the resolved settings, and the resolved picture's local path to run
 by hand at fal.ai, mention `/halfborg-campaign:setup-engine` once, and **write no file, no log line, and no invented
 URL or cost.** Layers 1-4 still ran and inform that hand-off; Layer 3 cannot (there is no render to
 read).
@@ -166,7 +186,7 @@ reciting a figure, and never quote a cost you did not get back from the MCP.
 
 `Read` each rendered candidate and score it against the checklist in `references/art-direction.md` §C,
 classing every finding **hard** or **soft**. Name what · where · which rule · the fix to try. The hard
-checks are: headline spelled exactly right (the gate), the locked still preserved (not redrawn), no
+checks are: headline spelled exactly right (the gate), the resolved picture preserved (not redrawn), no
 second headline over baked text, legible against the backdrop, nothing overlapping the subject/face,
 text/CTA inside the **channel-appropriate** safe area, and the headline surviving every `format` crop.
 Soft checks (thumbnail hierarchy, typeface/colour trace, minor placement) are noted, not necessarily
@@ -191,7 +211,7 @@ campaigns/<slug>/media/<id>/<id>-<ratio>-v<NN>.png    # if you produced more tha
 ```
 
 A regeneration of the same deliverable takes the next `v<NN>` — never overwrite. Then follow the log
-step in `${CLAUDE_PLUGIN_ROOT}/schema/campaign-structure.md`: append a `generate` line (status `iteration`, with `refs` naming the key visual it was composed onto) for the
+step in `${CLAUDE_PLUGIN_ROOT}/schema/campaign-structure.md`: append a `generate` line (status `iteration`, with `refs` naming the exact picture it was composed onto, the ad's own `base` or the locked still) for the
 saved file, and when the user approves it as the shipped static, a `status: final` line. Optionally
 append one concise `note` event capturing the Layer-3 verdict (its residual soft flags) — the `note`
 event is the only contract-legal home for the critique, since the log has no analysis-artifact slot.

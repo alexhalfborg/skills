@@ -7,7 +7,7 @@
 
 A collection of structural templates for static (image) ad creative. Each is a layout framework with slots for brand-specific copy — the structure is proven; the inputs make it yours.
 
-Use these when generating static ad concepts at volume (Meta, Instagram, LinkedIn, display). Spread a batch across every **group** below rather than clustering on two or three favourites: template diversity is angle diversity, and the winner is usually not the one you'd have picked by hand.
+Use these when generating static ad concepts at volume (Meta, Instagram, LinkedIn, display). Spread a batch across every **group** below rather than clustering on two or three favourites: the winner is usually not the one you'd have picked by hand. A new template is only half of a different ad, though. The same argument in two layouts is one idea shown twice, so vary the reason to care as well (`schema/ad-distinctness.md` section 2).
 
 ## How to Use This Library
 
@@ -18,7 +18,7 @@ Use these when generating static ad concepts at volume (Meta, Instagram, LinkedI
 
 ## Generation Rules
 
-- Every variation must include: **template name, headline copy, body copy, ratio, what it needs, visual description, source grounding**
+- Every variation must include: **template name, angle, headline copy, body copy, ratio, what it needs, visual description, source grounding**
 - **Ratio** is the placement's primary aspect ratio, in the vocabulary of [platform-specs.md](platform-specs.md) (1:1, 4:5, 9:16, 1.91:1)
 - **Needs** names the real asset the concept depends on: a product hero on plain ground, a lifestyle shot, the founder's photograph, a customer's photograph with permission, or nothing beyond typography. Inside a campaign the product asset is usually the locked text-free still from `docs/message.md`; standalone, it comes from `brands/<id>/assets/`. Never let a template's need be met by a generated stand-in for something that has to be real (a face, a review, a screenshot).
 - Source grounding = which review, winning ad, or comment this concept is based on
@@ -424,6 +424,7 @@ Each generated concept follows this structure:
 ```markdown
 ## Concept [N]: [Template Name]
 
+**Angle**: [who it is for, why now, and the one argument, in a line]
 **Headline**: [the headline copy]
 **Body**: [supporting copy, if the template uses it]
 **Ratio**: [primary aspect ratio for the placement]
@@ -433,8 +434,10 @@ Each generated concept follows this structure:
 **Grounded in**: [which review / winning ad / comment this traces to, quoted or named]
 ```
 
-For a batch, add an `INDEX.md` listing every concept with its template type and grounding source, so the reviewer can scan 50 concepts in two minutes.
+For a batch, add an `INDEX.md` listing every concept with its angle, template type and grounding source, so the reviewer can scan 50 concepts in two minutes.
 
 ## Batch Distribution
 
-For a standard 50-concept batch: every one of the six groups represented, at least 20 of the 29 templates used, 2-3 variations each, and the templates that sat out this time go first next time. If performance data shows certain templates consistently winning for this brand, shift to 60% proven templates / 40% full-cycle coverage — but never drop a group to zero. Fatigue is why you're generating daily; the template that's tired next month is the one you're scaling today.
+For a standard 50-concept batch: every one of the six groups represented, at least 20 of the 29 templates used, 2-3 variations each, and the templates that sat out this time go first next time. If performance data shows certain templates consistently winning for this brand, shift to 60% proven templates / 40% full-cycle coverage — but never drop a group to zero. Fatigue is why you keep generating; the template that's tired next month is the one you're scaling today.
+
+The 2-3 variations of one template must each make a different argument. When the person picks 5-10 to take forward, run the picks against each other with the comparison table in `schema/ad-distinctness.md`; a varied batch can still yield five picks that say the same thing.

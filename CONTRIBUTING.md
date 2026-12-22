@@ -115,6 +115,9 @@ disagrees, the spec wins. When changing behaviour, **change the spec first**, th
 defer to it.
 
 - `plain-language.md` — what a skill says out loud. Read it before touching any user-facing line.
+- `ad-distinctness.md` — when two paid ads are genuinely different, how many to make, and how to read
+  their results. Its section 7 lists what Meta documents and what is only practitioner opinion; add a
+  platform claim there, with a source and a date, before a skill relies on it.
 - `preflight.md` — the shared readiness-and-routing contract. Underlying rule: *route, do not guess.*
 - `campaign-structure.md` — the campaign tree, deliverable ids, the media filename grammar and the
   `generation-log.jsonl` event schema. Section 4.1 is the canonical append-and-rebuild snippet every

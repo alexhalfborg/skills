@@ -98,6 +98,9 @@ to it:
 - `social-platforms.md` — the organic limits per platform (picture shape and format, caption
   length, hashtags, carousel size, alt text), each with its source and the date it was checked. The
   only home for those numbers; drafting, publishing and QA all defer to it.
+- `ad-distinctness.md` — when two paid ads are genuinely different, how many to make, what an ad's own
+  scene may change, and how to read results. Separates what Meta documents from practitioner opinion,
+  with sources and the date checked. Planning, scene-making, lockup, QA and the analyst all defer to it.
 - `preflight.md` — the shared readiness-and-routing contract (referenced 19×). Two tiers: the
   `## Campaign engine` block in the workspace's CLAUDE.md as a free context check, then the
   filesystem artifact chain. Underlying rule: *route, do not guess.*

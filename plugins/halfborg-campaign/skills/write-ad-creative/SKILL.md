@@ -8,10 +8,12 @@ description: >-
   TikTok ad', 'make paid social creative', 'build performance ad concepts', 'ad copy variations', 'ad
   creative', 'generate headlines', 'RSA headlines', 'bulk ad copy', 'ad iterations', 'creative
   testing', 'write me some ads', 'Google ad headlines', 'LinkedIn ad text', 'static ads', 'static ad
-  concepts', 'ad templates', or 'I need more ad variations'. Inside a campaign it reads docs/brief.md
-  and the brand pack (brands/<id>/pack.yaml, whose `ads` block carries the presenter guardrail, the
-  angle bank, and the voice rationing rule), fans the manifest's `pipeline: ads` entry into Reach /
-  Trust / Sell concepts, and registers each ad id in the generation log. Do NOT use for brand films, TV spots, or
+  concepts', 'ad templates', 'my ad is getting tired', 'creative fatigue', or 'I need more ad
+  variations'. Inside a campaign it reads docs/brief.md, the brand pack (brands/<id>/pack.yaml, whose
+  `ads` block carries the presenter guardrail, the angle bank, and the voice rationing rule) and
+  research/analyse-competitor-ads.md when present, fans the manifest's `pipeline: ads` entry into Reach
+  / Trust / Sell concepts that are genuinely different from each other (schema/ad-distinctness.md), and
+  registers each ad id in the generation log. Do NOT use for brand films, TV spots, or
   awareness-only work with no funnel (this is a performance framework); to script a locked video
   concept (write-video-ad-script); to WRITE image generation prompts (write-generation-prompt);
   or to RENDER media (generate-image / generate-video).
@@ -36,9 +38,18 @@ and grounded static concept batches. They never touch the manifest or the log.
 
 Either way the skill stops at copy and concepts, and the handoff depends on the format. A **video**
 concept goes to `write-video-ad-script`, which times it into a shot-by-shot script and writes the video
-generation prompt. A **static or carousel** concept goes to `explore-visual-ideas` for rough directions and
-`compose-lockup` for the finished headline-on-image; its prompt, if one is needed, comes from
+generation prompt. A **static or carousel** concept goes to `explore-visual-ideas` for rough directions
+(optional), then `prepare-reference-kit` for its own scene when the concept calls for one, then
+`compose-lockup` for the finished headline-on-image; any other prompt it needs comes from
 `write-generation-prompt`'s image track. `generate-image` and `generate-video` do the rendering.
+
+## Different ads, not more versions
+
+`${CLAUDE_PLUGIN_ROOT}/schema/ad-distinctness.md` is the contract for every paid-social mode below:
+what makes two ads genuinely different, how many to make, what may change between them, and how to
+read results before writing more. **Read it before planning or iterating.** In short: a different ad
+gives a different person a different reason, in a different picture. New wording, colours or crops on
+the same picture make another version of the same ad. Google search copy is outside it.
 
 ## Before Starting
 
@@ -88,25 +99,25 @@ This skill supports four modes:
 When starting fresh, you generate a full set of ad creative based on product context, audience insights, and platform best practices.
 
 ### Mode 2: Iterate from Performance Data
-When the user provides performance data (CSV, paste, or API output), you analyze what's working, identify patterns in top performers, and generate new variations that build on winning themes while exploring new angles.
+When the user provides performance data (CSV or paste), you work out what the numbers say about each ad before writing anything, then make what that diagnosis calls for: a new concept, a fix to the page, a one-variable test, or nothing yet.
 
 The core loop:
 
 ```
-Pull performance data → Identify winning patterns → Generate new variations → Validate specs → Deliver
+Read performance data → Diagnose each ad → Decide what it needs → Write it → Validate specs → Deliver
 ```
 
 ### Mode 3: Scaled Static Batches (Grounded)
 For recurring static ad production at volume (e.g., 50 concepts per batch), work from a **grounded inputs corpus** and the [static ad template library](references/static-ad-templates.md). Every concept must trace to real source material — see "Grounded Inputs" below.
 
 ### Mode 4: Campaign Funnel Concepts (pipeline)
-Step 1 of the campaign engine's ads pipeline. Turns an approved campaign brief into funnel-staged paid-social concepts (Reach / Trust / Sell), registers each ad id, and hands each locked concept on by format: video to `write-video-ad-script`, static and carousel to `explore-visual-ideas` / `compose-lockup`. See "Campaign Funnel Concepts" below.
+Step 1 of the campaign engine's ads pipeline. Turns an approved campaign brief into funnel-staged paid-social concepts (Reach / Trust / Sell), registers each ad id, and hands each locked concept on by format: video to `write-video-ad-script`, static and carousel to `explore-visual-ideas` / `prepare-reference-kit` / `compose-lockup`. See "Campaign Funnel Concepts" below.
 
 ---
 
 ## Campaign Funnel Concepts (Mode 4)
 
-The framework — the funnel, the four-function ad anatomy, variant permutation, the compression exception, the concept block, and the test note — lives in [references/funnel-concepts.md](references/funnel-concepts.md). Read it before producing concepts. This section covers only the inputs, the workflow, and the campaign machinery.
+The framework — the funnel, the four-function ad anatomy, concepts and variants, the compression exception, the concept block, and the test note — lives in [references/funnel-concepts.md](references/funnel-concepts.md). Read it before producing concepts. This section covers only the inputs, the workflow, and the campaign machinery.
 
 ### Inputs, in order
 
@@ -134,6 +145,8 @@ The framework — the funnel, the four-function ad anatomy, variant permutation,
 
    A concept built without the brief and the pack will be generic, and generic is the failure mode this approach exists to avoid.
 3. **The target product(s).** Normally taken straight from the brief's hero products; only ask when running ad-hoc with no brief.
+4. **Competitor research, if it exists.** `campaigns/<slug>/research/analyse-competitor-ads.md`: its "Crowded angles" are combinations to avoid repeating whole, and its "Borrowed structures" are patterns from other categories worth trying. No file, no problem: carry on without it, and do not imply you checked.
+5. **The look.** `campaigns/<slug>/docs/message.md` `master_visual`: `subjects`, `palette`, `motif` and `constants` stay fixed in every ad, and `constants` decides how far a scene may move. If there is no message yet, plan the scenes anyway and say they still have to be checked against the campaign's look once it is agreed.
 
 ### Workflow
 
@@ -141,15 +154,18 @@ The framework — the funnel, the four-function ad anatomy, variant permutation,
 2. **Load the brand pack** fully before planning. Confirm `ads.presenter`, then note the voice routing, angle bank, guardrails, product URLs, and channel formats.
 3. **Pull real product data** from `products[]`: exact title, url, price, and pre-cleared claims. Verify against the live store at `brand.url` before publishing. Use real figures in Sell concepts; never invent prices or proof. For multi-size products, identify the volume bestseller as the entry SKU for Sell.
 4. **Find a Trust click destination**: a real, published URL on the brand's own site. Never link to a page you have not confirmed exists, and check for cannibalisation against an existing ranking post before recommending the link or a Sell angle that competes with one.
-5. **Flag funnel compression.** Default is the full three-stage funnel; nobody buys a `considered` product on impulse. Only a product marked `buying_mode: acute` gets a fourth, direct-response concept, tested as an explicit A/B against the warm-only Sell ad.
-6. **Find the hooks.** Derive each stage's angle from a real problem the product solves crossed with a real product truth, permuting one `trigger_moment` against one `framing` from the angle bank, and keep it on the brief's core message. Trigger moments are audience insight informing the hook's *feeling*, not a literal visual to depict.
-7. **Write each concept** against the four functions, in the concept block format. Mark every concept `Voice: Yes/No` and justify it by the rationing rule.
-8. **Add the test note** for any stage where you produced variants.
-9. **Flag issues proactively**: cannibalisation against existing content, data limitations, brand fit, claims needing verification (`⚠️ CLAIM CHECK`), platform ad-policy and visual-sensitivity risks (`⚠️ POLICY CHECK`), and anything `mandatories` or `nogos` forbid. See "Ad safety rules" below.
+5. **Flag funnel compression.** Default is the full three-stage funnel; nobody buys a `considered` product on impulse. Only a product marked `buying_mode: acute` gets an extra, direct-response concept, tested as an explicit A/B against the warm-only Sell ad.
+6. **Decide how many.** Take the number per stage from `ad-distinctness.md` section 3 and check it against the brief's weekly ad budget and cost per result. If either is missing, say the number has not been checked against a budget. Never invent a cost per result.
+7. **Find the angles and fill in the comparison table.** Derive each concept from a real problem the product solves crossed with a real product truth, crossing one `trigger_moment` with one `framing` from the angle bank, and keep it on the brief's core message. Give each its own person, argument, scene and format. Trigger moments are audience insight informing the hook's *feeling*, not a literal visual to depict. Name the closest pair and replace one of the two if they fail the test. Do this **before** writing copy.
+8. **Write each concept** against the four functions, in the concept block format. Mark every concept `Voice: Yes/No` and justify it by the rationing rule.
+9. **Add variants only where a test is worth running**, one variable each, with the test note.
+10. **Flag issues proactively**: cannibalisation against existing content, data limitations, brand fit, claims needing verification (`⚠️ CLAIM CHECK`), platform ad-policy and visual-sensitivity risks (`⚠️ POLICY CHECK`), and anything `mandatories` or `nogos` forbid. See "Ad safety rules" below.
 
 ### Output and the register duty
 
-Write the batch to `campaigns/<slug>/content/<pipeline-id>-concepts.md`, where `<pipeline-id>` is the manifest pipeline entry's `id`.
+Write the batch to `campaigns/<slug>/content/<pipeline-id>-concepts.md`, where `<pipeline-id>` is the manifest pipeline entry's `id`. The comparison table comes first, then the concepts, then any test note, then a short "Setting these up" note from `ad-distinctness.md` section 6.
+
+When you present the concepts, say in a sentence what makes each one a different ad, and say when an ad will need its own picture made, since that is a render they will be asked to approve later.
 
 Funnel concepts mint ad ids (`GLV-R1-a`) that become media folder names for every downstream render, so when the user locks the concepts they **must** be registered. Append one `register` event per ad id, with `parent` set to the pipeline id and carrying its title, format, channel, and funnel stage; then a `generate` event for the concepts doc itself; then rebuild the site (the log step in `${CLAUDE_PLUGIN_ROOT}/schema/campaign-structure.md`). These `register` events are what make the ad ids valid deliverable ids for every downstream render, so do not skip them.
 
@@ -204,7 +220,7 @@ Platforms reject or truncate creative that exceeds their limits, so verify every
 
 ## Static Ad Concepts
 
-For static ad structure, use the 29-template library in [references/static-ad-templates.md](references/static-ad-templates.md) — layout frameworks (Us vs. Them, Stat Callout, Review Card, Before/After, Comparison Table, Handwritten Note, Printed Object, and more) in six groups, each with copy slots, a recommended ratio, the real asset it needs, DTC and SaaS examples, and the per-concept output format. Cover every group rather than clustering on favourites: template diversity is angle diversity. The library also names the formats it leaves out on purpose (fake chat threads, fake search results, fake notifications and the like) and the honest neighbour to offer instead.
+For static ad structure, use the 29-template library in [references/static-ad-templates.md](references/static-ad-templates.md) — layout frameworks (Us vs. Them, Stat Callout, Review Card, Before/After, Comparison Table, Handwritten Note, Printed Object, and more) in six groups, each with copy slots, a recommended ratio, the real asset it needs, DTC and SaaS examples, and the per-concept output format. Cover every group rather than clustering on favourites, and give each concept its own argument too: the same argument in two templates is one idea in two layouts. The library also names the formats it leaves out on purpose (fake chat threads, fake search results, fake notifications and the like) and the honest neighbour to offer instead.
 
 Each concept carries a **visual brief**: a plain-language description of the layout and imagery. That is not a generator prompt, and it is not a rendered image. This skill stops at the brief. To take a chosen concept further:
 
@@ -238,7 +254,7 @@ Before writing individual headlines, establish 3-5 distinct **angles** — diffe
 
 Separate **exploring** from **testing**. They obey different rules, and conflating them is why most ad tests teach nothing.
 
-**Exploratory generation** — filling 15 RSA headline slots, sweeping a batch of primary-text options, hunting for an angle that lands. Vary freely across word choice (synonyms, active vs. passive), specificity (numbers vs. general claims), tone (direct vs. question vs. command), and structure (short punch vs. full benefit statement). You are searching the space, not measuring it.
+**Exploratory generation** — copy options for **one** ad or one search campaign: filling 15 RSA headline slots, sweeping a batch of primary-text options, hunting for an angle that lands. Vary freely across word choice (synonyms, active vs. passive), specificity (numbers vs. general claims), tone (direct vs. question vs. command), and structure (short punch vs. full benefit statement). You are searching the space, not measuring it.
 
 **Test sets** — any variant set you ship to learn which version wins. Hold everything constant except **one named variable** (Hook, CTA, or Format), and carry a test note recording what was held constant, what varied, your hypothesis, the deciding metric, and the audience. A variant set that differs on hook *and* audience *and* format teaches you nothing about what moved the numbers. The test-note format is in [references/funnel-concepts.md](references/funnel-concepts.md), and it applies to standalone test sets as much as to funnel concepts.
 
@@ -256,7 +272,13 @@ Present creative in a structured format that maps to the ad platform's upload re
 
 When the user provides performance data, follow this process:
 
-### Step 1: Analyze Winners
+### Step 1: Diagnose before writing (paid social)
+
+Put each ad into one row of the table in `${CLAUDE_PLUGIN_ROOT}/schema/ad-distinctness.md` section 5: too little data, nobody stopped, clicks without sales, a tired ad, or economics that no ad can fix. Say which row and which numbers put it there. If the export lacks the columns to tell two rows apart, say so and name the column that would settle it.
+
+The diagnosis decides what you make. Only "nobody stopped" and "tired ad" call for new creative straight away. For Google search copy, skip to Step 2.
+
+### Step 2: Analyze Winners
 
 Look at the top-performing creative (by CTR, conversion rate, or ROAS — ask which metric matters most) and identify:
 
@@ -265,22 +287,25 @@ Look at the top-performing creative (by CTR, conversion rate, or ROAS — ask wh
 - **Winning word patterns** — Specific words or phrases that recur?
 - **Character utilization** — Are top performers shorter or longer?
 
-### Step 2: Analyze Losers
+### Step 3: Analyze Losers
 
-Look at the worst performers and identify:
+Look at the worst performers that had **enough results to judge** and identify:
 
 - **Themes that fall flat** — What angles aren't resonating?
 - **Common patterns in low performers** — Too generic? Too long? Wrong tone?
 
-### Step 3: Generate New Variations
+### Step 4: Make What the Diagnosis Calls For
 
-Create new creative that:
-- **Doubles down** on winning themes with fresh phrasing
-- **Extends** winning angles into new variations
-- **Tests** 1-2 new angles not yet explored
-- **Avoids** patterns found in underperformers
+**Paid social:**
+- **A tired ad** gets a new concept that passes the test against the ad it follows, with a different picture and a different reason. Keep the original running while it still pays.
+- **An ad nobody stopped for** gets a new opening and a new picture together.
+- **A healthy winner** is left alone. Learn from why people cared, then take that insight to a different person or moment as a new concept, or run a one-variable test on it.
+- **Clicks without sales** gets a landing-page and offer check first, not new hooks.
+- Include 1-2 concepts on angles not yet explored.
 
-### Step 4: Document the Iteration
+**Search copy (Google RSA):** double down on winning themes with fresh phrasing, extend winning angles into new headlines, and drop the patterns found in underperformers.
+
+### Step 5: Document the Iteration
 
 Track what was learned and what's being tested:
 
@@ -289,7 +314,9 @@ Track what was learned and what's being tested:
 - Round: [number]
 - Date: [date]
 - Top performers: [list with metrics]
+- Diagnosis: [each ad: which cause, on which numbers]
 - Winning patterns: [summary]
+- New concepts: [count, and what makes each different from the ads already running]
 - New variations: [count] headlines, [count] descriptions
 - New angles being tested: [list]
 - Angles retired: [list]
@@ -379,7 +406,9 @@ headline_1,headline_2,headline_3,description_1,description_2,platform
 
 A 50-concept batch is **ideation working material**, not a set of rendered deliverables: the human scans it and picks the best 5-10 to take forward. Picking 5 winners from 50 beats picking 5 from 10.
 
-Write the whole batch as a single markdown file: an INDEX table at the top (one row per concept — number, template, one-line hook, grounding source) and the full concepts below, in the per-concept format from [references/static-ad-templates.md](references/static-ad-templates.md).
+**Check the picks against each other.** Once they have chosen, run the comparison table from `${CLAUDE_PLUGIN_ROOT}/schema/ad-distinctness.md` section 2 over the picks. If two say the same thing or share a picture, name the pair and suggest a swap from the rest of the batch. If they have not said how many they can afford to run, section 3 applies.
+
+Write the whole batch as a single markdown file: an INDEX table at the top (one row per concept — number, angle, template, one-line hook, grounding source) and the full concepts below, in the per-concept format from [references/static-ad-templates.md](references/static-ad-templates.md).
 
 - **Inside a campaign workspace:** save to a permitted working folder, `campaigns/<slug>/research/<batch-id>-concepts.md` (e.g. `static-batch-2026-07-10-concepts.md`). Do **not** create a `media/<id>/` folder, do **not** append to `system/generation-log.jsonl`, and do **not** rebuild the site. These are ungated copy concepts rather than rendered artifacts, and a batch is neither a manifest deliverable nor a registered pipeline sub-id, so logging one would create a ghost deliverable id that `${CLAUDE_PLUGIN_ROOT}/schema/campaign-structure.md` forbids.
 - **Outside a campaign:** return the batch inline, or save it wherever the user directs.
@@ -391,6 +420,10 @@ The generation-log, `media/`, and site-rebuild steps attach only when a **picked
 When iterating, include a summary:
 
 ```
+## Diagnosis
+| Ad | What the numbers show | Likely cause | What it needs |
+|---|---|---|---|
+
 ## Performance Summary
 - Analyzed: [X] headlines, [Y] descriptions
 - Top performer: "[headline]" — [metric]: [value]
@@ -416,8 +449,11 @@ For large-scale creative production (Anthropic's growth team generates 100+ vari
 - **Primary text generation** — Focused on engagement (Meta/LinkedIn)
 
 ### 2. Generate in waves
-- Wave 1: Core angles (3-5 angles, 5 variations each)
-- Wave 2: Extended variations on top 2 angles
+
+These waves are **copy options to choose from**, not ads to launch. Five wordings of one angle on one picture are five drafts of one ad.
+
+- Wave 1: Core angles (3-5 angles, 5 wordings each)
+- Wave 2: Extended wordings on top 2 angles
 - Wave 3: Wild card angles (contrarian, emotional, specific)
 
 ### 3. Quality filter
@@ -433,13 +469,16 @@ For large-scale creative production (Anthropic's growth team generates 100+ vari
 - **Writing headlines that only work together** — RSA headlines get combined randomly
 - **Ignoring character limits** — Platforms truncate without warning
 - **All variations sound the same** — Vary angles, not just word choice
+- **Counting versions as ads** — Twenty edits of one picture are one ad to the people seeing it; change the reason and the picture
+- **Rewording a tired ad** — It needs a different picture and a different reason, not a new first line
+- **Talking to everyone** — An ad for everyone is sharp for no one; one person and one reason each
 - **No CTA headlines** — RSAs need action-oriented headlines to drive clicks; include at least 2-3
 - **Generic descriptions** — "Learn more about our solution" wastes the slot
 - **Iterating without data** — Gut feelings are less reliable than metrics
 - **Generating without grounding** — Ungrounded concepts read like every other ad in the feed; feed the skill winning ads, reviews, and comments first
 - **Skipping the comments input** — Ad comments hold the objections and angles customers raise themselves; those usually convert best
 - **Testing too many things at once** — Change one variable per test cycle
-- **Retiring creative too early** — Allow 1,000+ impressions before judging
+- **Judging too early** — 1,000 impressions is the least you need to read a click rate at all; it is not enough to call an ad a loser on sales. See the 50-results rule in `schema/ad-distinctness.md`
 
 ---
 

@@ -45,6 +45,12 @@ scaled winner"). Always the word **inferred**, never "top-performing" as if meas
 supplied material lacks dates or variant counts, say the winner read is **weak / unavailable** rather
 than inventing a ranking.
 
+**A likely winner is also a crowded spot.** The two signals above say an idea works; they also say
+many people have already seen it. Read each inferred winner twice: once for the convention it proves
+(layout, register, format) and once as a combination to avoid repeating whole. Priority for
+borrowing: a structure from an unrelated category first, one part of a rival's ad second, the rival's
+full combination never.
+
 ## ToS, copyright, and privacy — honour these
 
 Brief, and not legal advice — flag them in the artifact's Caveats:
@@ -62,9 +68,10 @@ Brief, and not legal advice — flag them in the artifact's Caveats:
 ## If an automated backend is added later
 
 The artifact contract (`research/analyse-competitor-ads.md`, the evidence table + inferred winners + distilled
-priors in `compose-lockup`'s archetype vocabulary) is the stable interface. An automated fetch tier —
+priors in `compose-lockup`'s archetype vocabulary + the crowded angles and borrowed structures
+`write-ad-creative` reads) is the stable interface. An automated fetch tier —
 e.g. a ScrapeCreators-backed Ad Library MCP declared in the plugin's `.mcp.json`, signed in to
 through `/mcp` where the service supports it, and its presence tested by checking for its live tools
 (the `fal-ai` pattern) — would replace **step 2's manual ingest only**, still produce this same artifact, and still
-label winners as inferred. Nothing downstream (`compose-lockup`) changes. Until then, manual is the
+label winners as inferred. Nothing downstream (`compose-lockup`, `write-ad-creative`) changes. Until then, manual is the
 supported path, not a degraded one.

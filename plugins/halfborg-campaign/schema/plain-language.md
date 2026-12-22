@@ -99,6 +99,8 @@ the *sentence around* the literal thing, never for the literal thing.
 | `master_visual`, `master_visual.constants` | the campaign's look; the things that stay the same in every picture |
 | `locked_still`, `key-visual` | the campaign's main picture |
 | `headline_lockup`, "the lockup" | how the headline sits on the picture |
+| concept versus variant, "distinctness", "the matrix" | "a genuinely different ad"; "another version of the same ad" |
+| `base`, "base scene" | this ad's own scene |
 | "section stack", "markup" | the sections, in order; the page |
 | archetype, Layer 1 / 2 / 3, "hard and soft flags", "reroll cap" | "the layout I used"; "I looked at the picture first"; "two things worth a second look"; "I will try twice, then stop and ask" |
 | `ffprobe`, `ffmpeg`, codec, "unverified" | "I checked the file: 6 seconds, 720 by 1280, sound on it" — or "I could not open the file to check it, so take the length on trust" |

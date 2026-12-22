@@ -38,12 +38,16 @@ and the generation prompts that brief their visuals.
    Acute direct-response exception for any product marked `buying_mode: acute`)
    on the Hook → Build → Payoff → Direct anatomy. Route first-person voice through the voice
    skill(s) named in `pack.voice.skills`, and ration it by `pack.ads.voice_rationing`.
+   What counts as a different ad, and how many to make, is
+   `${CLAUDE_PLUGIN_ROOT}/schema/ad-distinctness.md`: a different reason to care in a different
+   picture, never one ad reworded several times.
 2. **Script a locked video concept.** When a video concept is locked, invoke `write-video-ad-script` to
    expand it into a timed AV script with a shot grammar. It reads the pack only to route
    first-person voice, it gates on your approval of the script, and it then appends the video
    generation prompt (one per segment) to the same script doc. Static and carousel concepts are not
    scripted: their copy is already in the concept, and the finished static comes from
-   `explore-visual-ideas` (rough directions) and `compose-lockup` (the production lockup).
+   `explore-visual-ideas` (rough directions, optional), `prepare-reference-kit` (the ad's own scene,
+   when its concept calls for one) and `compose-lockup` (the production lockup).
 3. **Image prompts.** For a static, a carousel slide, or a reference still a video segment needs,
    invoke `write-generation-prompt`'s image track directly to write the exact generator prompt
    (these target Nano Banana 3). Video prompts do not need this step — `write-video-ad-script`
@@ -89,6 +93,7 @@ and the generation prompts that brief their visuals.
   Follow `pack.ads.voice_rationing` and mark each concept `Voice: Yes/No`.
 - **Honour `pack.ads.presenter`.** Never render a photoreal synthetic face as a real, named person.
 - One funnel job per ad — never mix Reach and Sell in one concept.
+- One person and one reason per ad. If two ads in a stage share a picture or an argument, replace one.
 - Run product/results claims past `pack.mandatories` and `pack.nogos`; flag anything that would
   need verification before going live. Flag cannibalisation risk against existing ranking content.
 - **Platform ad policy:** run concepts, on-screen text, and **visual notes** past the platform

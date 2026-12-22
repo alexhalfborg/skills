@@ -24,8 +24,10 @@ Stories and credibility carry it. Usually static or carousel.
 warm audiences only. This is where ROAS lives, and it works *because* the first two stages warmed the
 audience. Usually static.
 
-Default output for a product is one concept per stage. Add a fourth only when the pack marks the
-product `buying_mode: acute` (see below).
+How many concepts to make per stage, and what makes two of them genuinely different, is
+`schema/ad-distinctness.md` (sections 2 and 3): by default up to three for
+Reach, one for Trust, one for Sell, fewer when the budget cannot support them. Add the
+direct-response concept only when the pack marks the product `buying_mode: acute` (see below).
 
 ## The four functions: how one ad is built
 
@@ -56,33 +58,46 @@ the transformation is the argument. Reach statics, when a concept calls for one,
 and people templates (Notes-App List, Everyday UI Metaphor, Profile Card, Billboard Mockup, Kit Flatlay).
 Name the template in the concept's visual notes.
 
-## Variant generation: permute the brand's angle bank
+## Concepts first, then variants
 
-Producing varied concepts is only useful if the variants are testable, so variant generation and the
-test note are one feature, not two. Build them together.
+`schema/ad-distinctness.md` owns the difference. A **concept** (the number in
+the ad id) is a different reason to care in a different picture. A **variant** (the letter) changes
+one thing about one concept so the result can be read. Settle the concepts before writing any
+variant, and never offer variants as "more ads".
+
+### Concepts: cross the brand's angle bank
 
 The pack carries an **angle bank** at `ads.angle_bank`: the brand's recurring **trigger moments**
 crossed with its **emotional framings**. A trigger moment is whatever brings someone to the brand,
 which is a problem for one brand, a desire or an occasion for another; the axis does not presuppose
-suffering. Generate variants (usually 2-3 per stage being tested) by permuting one trigger moment
-against one framing, holding everything else constant. Each permutation is a variant; the test
-note below records what is being held constant and what varies. Do not generate variants by changing
-several things at once. A variant set that differs on hook *and* audience *and* format teaches you
-nothing about what moved the numbers.
+suffering. Start each concept from one trigger moment crossed with one framing, then give it its own
+argument, its own scene and its own format or template. A new trigger moment written over the same
+picture is not a new concept.
+
+Then fill in the comparison table from `ad-distinctness.md` section 2 and name the closest pair. If a
+pair fails, replace one of the two. The table goes at the top of the concepts doc.
 
 Trigger moments are audience insight informing the hook's *feeling*, not a literal visual to depict.
 Name the emotional truth in copy; imply the moment in the visual.
 
 If the pack has no angle bank yet, say so. Building it is the first task, ahead of producing
-variants, and the grounded inputs corpus (`brands/<id>/references/{winning-ads,reviews,comments}/`,
+concepts, and the grounded inputs corpus (`brands/<id>/references/{winning-ads,reviews,comments}/`,
 see "Grounded Inputs" in SKILL.md) is where the trigger moments and framings come from.
+
+### Variants: test one thing about one concept
+
+Variants are optional. Make them (usually 2-3) only for a concept worth testing and a budget that can
+read the answer. Hold the audience, trigger moment, argument and scene constant and change exactly
+one of hook, CTA or format. A set that differs on hook *and* audience *and* format teaches you nothing
+about what moved the numbers. Variants and the test note are one feature, not two: build them
+together.
 
 ## The funnel-compression exception
 
 The default is the full three-stage funnel: no shortcut. Nobody buys a `considered` product on impulse.
 The exception is a product the pack marks `buying_mode: acute`: one that addresses acute, high-intent
 need and can convert cold high-intent traffic in a single direct-response ad. For a flagged product,
-add a fourth concept: a short direct-response ad to a narrow high-intent cold audience, run as an A/B
+add one more concept: a short direct-response ad to a narrow high-intent cold audience, run as an A/B
 test *against* the warm-only Sell ad. Present it as a test, not a recommendation. It is the framework's
 deliberate exception. Every other product runs the full funnel.
 
@@ -95,6 +110,12 @@ For each concept, output this block:
 Product: ... | Funnel: full/compression-test | Voice: Yes/No
 Audience: ...
 Status: Concept
+
+For:           [one kind of person]
+Why now:       [the trigger moment]
+Argument:      [the one reason this ad gives them]
+Scene:         [campaign picture | own scene: setting, framing, light | type only]
+Opening frame: [what is seen first: the image for a static, the first shot for a video]
 
 Hook:   ...
 Build:  ...
@@ -109,7 +130,15 @@ Destination link: ...
 ```
 
 Ad IDs follow a short product code plus stage: Reach = R, Trust = T, Sell = S, compression
-direct-response = A. Variants append a letter: `EMU-R1-a`, `EMU-R1-b`.
+direct-response = A. The number is the concept (`EMU-R1`, `EMU-R2`); variants of one concept append a
+letter: `EMU-R1-a`, `EMU-R1-b`.
+
+`Scene` decides what gets rendered for a static. `campaign picture` means the headline goes straight
+onto the locked main picture, and at most one concept per stage may use it. `own scene` means the ad
+gets its own text-free picture first (`prepare-reference-kit`), with the product, any recurring
+person, the palette, the motif and the locked constants unchanged. `type only` means no photograph:
+its picture comes from `write-generation-prompt`'s image track. For a video, the scene goes into the
+script and the prompt.
 
 ## Test note
 
@@ -126,6 +155,9 @@ Hypothesis: [which you expect to win and why]
 Read on: [the deciding metric: 3s view rate / CTR / ROAS]
 Audience: [cold / 25% video-viewers / 180d site visitors]
 ```
+
+If you produced more than one concept for a stage, add one line below it: comparing concepts shows
+**which idea** won, not which part of it did the work.
 
 ## House rules
 

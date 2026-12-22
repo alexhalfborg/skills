@@ -1,7 +1,7 @@
 ---
 name: prepare-reference-kit
 description: >-
-  Prepare the identity reference stills a video ad's generation prompt binds to, each one on-model with the campaign's locked master visual. Reference-to-video models (the engine default meta/muse-video-2/reference-to-video, up to 20 stills; the hi-res bytedance/seedance-2.6/reference-to-video, up to 30; Kling reference) take several uploaded stills that carry IDENTITY — what a character, product, palette or style looks like — while the prompt carries composition; this skill produces the ones that do not already exist. Use whenever a video ad needs an identity reference that the master visual doesn't already supply: "prepare the reference kit for [AD-ID]", "generate the reference stills for the video", "make the identity references", "render the #Image2 product reference", "I need reference images for the video ad". It is the identity twin of compose-lockup: reuse-first (it prefers the locked still, per-subject key-visual stills, a pack product photo, or a prior locked render and generates only genuine gaps), it edits/derives each still off the locked master visual, critiques the render for on-model consistency, rerolls a hard fail, then locks the result and hands its exact path back so the video prompt can cite it. Reads campaigns/<slug>/docs/message.md (master_visual.subjects / locked_still / palette / lighting / motif / constants), brands/<id>/design.md (palette, typeface), brands/<id>/pack.yaml (products, ads.presenter guardrail), and the reference declaration write-video-ad-script wrote into the script doc. Delegates the render to generate-image with an identity-preserving edit model; writes into campaigns/<slug>/media/<id>/ with a `ref` role token. Do NOT use to invent the campaign CONCEPT or a recurring CHARACTER the master visual never locked (that is write-message — this skill fills ad-scoped prop/insert/setting gaps only and routes a missing recurring subject back); to lay a HEADLINE onto an image (compose-lockup); to WRITE the video or image prompt (write-generation-prompt / write-video-ad-script); or to RENDER the clip (generate-video). It produces still reference inputs, not the finished ad.
+  Prepare the identity reference stills a video ad's generation prompt binds to, each one on-model with the campaign's locked master visual; and make a paid STATIC ad's own text-free scene (role `base`) so a campaign's ads do not all share one photograph ("make the scene for [AD-ID]", "this ad needs its own picture", "give each ad a different background"), with product, people, palette and constants held, for compose-lockup to set the headline on. Reference-to-video models (the engine default meta/muse-video-2/reference-to-video, up to 20 stills; the hi-res bytedance/seedance-2.6/reference-to-video, up to 30; Kling reference) take several uploaded stills that carry IDENTITY — what a character, product, palette or style looks like — while the prompt carries composition; this skill produces the ones that do not already exist. Use whenever a video ad needs an identity reference that the master visual doesn't already supply: "prepare the reference kit for [AD-ID]", "generate the reference stills for the video", "make the identity references", "render the #Image2 product reference", "I need reference images for the video ad". It is the identity twin of compose-lockup: reuse-first (it prefers the locked still, per-subject key-visual stills, a pack product photo, or a prior locked render and generates only genuine gaps), it edits/derives each still off the locked master visual, critiques the render for on-model consistency, rerolls a hard fail, then locks the result and hands its exact path back so the video prompt can cite it. Reads campaigns/<slug>/docs/message.md (master_visual.subjects / locked_still / palette / lighting / motif / constants), brands/<id>/design.md (palette, typeface), brands/<id>/pack.yaml (products, ads.presenter guardrail), and the reference declaration write-video-ad-script wrote into the script doc. Delegates the render to generate-image with an identity-preserving edit model; writes into campaigns/<slug>/media/<id>/ with a `ref` role token. Do NOT use to invent the campaign CONCEPT or a recurring CHARACTER the master visual never locked (that is write-message — this skill fills ad-scoped prop/insert/setting gaps only and routes a missing recurring subject back); to lay a HEADLINE onto an image (compose-lockup); to WRITE the video or image prompt (write-generation-prompt / write-video-ad-script); or to RENDER the clip (generate-video). It produces still inputs, not the finished ad.
 ---
 
 # Reference kit — the identity stills a video prompt binds to
@@ -19,6 +19,10 @@ still* from it — the founder isolated on a clean background, the hero product 
 prop lit to match the campaign look. Both are the same loop: read the locked still, write an edit
 prompt, delegate the render to `generate-image`, read the render back, critique, and reroll a hard
 fail before locking.
+
+It has a second, smaller job on the static branch: making a paid static's **own scene**, the
+text-free picture `compose-lockup` sets that ad's headline on. Same loop, same gate, different output;
+section 8 covers what changes. Everything before it describes the video kit.
 
 This is step 1.5 of the ads pipeline's video branch: `write-ad-creative` → `write-video-ad-script` (declares the
 kit) → **`prepare-reference-kit`** (fills the gaps) → `generate-video` (binds them).
@@ -234,6 +238,50 @@ it up.
 Say plainly that none of it has been checked yet against their must-includes, the things they never
 say, or the final campaign check.
 
+## 8. A static's own scene (role `base`)
+
+`${CLAUDE_PLUGIN_ROOT}/schema/ad-distinctness.md` section 4 is the contract: what may change, what may
+not, and which picture an ad ends up using. Read it first.
+
+**When.** The ad's concept block (`content/<pipeline-id>-concepts.md`) says `Scene: own scene`, or the
+user asks for a different picture for a named ad. The ad id must be registered in the generation log.
+Do not make one for an ad whose concept uses the campaign picture, or for anything that is not a paid
+static or carousel. If a lettered variant's `-a` sibling already has a locked `base`, reuse it: the
+variants of one concept share a scene.
+
+**Check the constants before anything else.** If `master_visual.constants` fixes the setting, the
+light or the composition the concept wants to change, stop and say so in plain words: the campaign's
+look allows only one picture, and loosening that is a change to the message (`write-message`). Never
+work around it.
+
+**What changes from the steps above:**
+
+- **Prompt (step 3).** An edit instruction off the locked still, which is `#Image1`: place the same
+  subject in the new setting, framing and light the concept describes. State what is kept in full
+  (each subject's definition, the palette, the motif, every constant) and what is new. Ask for clear
+  empty space where the headline will go, and text-free as always. When a hero product must match a
+  live SKU, pass `products[].photo` as `#Image2` and cite it; if there is none, ask, as in step 2.
+- **People.** Step 2's boundaries hold: no recurring person the locked stills do not already show, and
+  no face `ads.presenter` bars.
+- **Shape.** Ask for the ad's own ratio, not the key visual's, so `compose-lockup` does not need a
+  second picture.
+- **Critique (step 5).** On-model identity, text-free and the presenter guardrail are hard checks here
+  too. Replace "clean isolation" with three others: **the scene is really different** (put it beside
+  the locked still and the stage's other ad pictures; a recoloured or cropped copy fails), **every
+  constant holds**, and **there is room for the headline**.
+- **Pick.** Show the user the best one and let them choose. This is a picture people will see in the
+  ad, not a hidden input.
+- **File and log (step 7).** `media/<id>/<id>-base-v01.png` (add the ratio when there is more than
+  one), role `base`, `refs` in handle order, then `status: locked` once they approve it.
+
+**Several ads at once.** Gate once for the whole set with the worst-case total, as in step 4.
+
+**Not connected to fal:** hand back each prompt and its settings, and write nothing. A picture the
+user renders by hand is saved, logged and locked the same way.
+
+**Report** what the scene shows, what stayed the same, and what it cost, then offer to set the
+headline on it. Call it "this ad's own scene", never "the base".
+
 ## House rules
 
 - **Reuse before you generate.** Prefer the locked still, a per-subject key-visual, a real product
@@ -245,7 +293,8 @@ say, or the final campaign check.
 - **Two or three hexes, never a sigil.** Name the dominant colours and describe the rest;
   write `deep plum (hex 7A1F3D)`, because `#` opens a handle.
 - **Derive, never invent the concept.** The look, palette and subjects are locked upstream in
-  `message.md`. This skill isolates, re-poses, or style-matches — it does not restyle the campaign.
+  `message.md`. This skill isolates, re-poses, style-matches, or re-stages the subject for one paid
+  static — it does not restyle the campaign.
 - **Ad-scoped props only; recurring characters trace to message.md.** A missing recurring subject is
   re-locked in `write-message`, not invented here.
 - **References are text-free.** An identity reference carries no headline or logo, just like the anchor.

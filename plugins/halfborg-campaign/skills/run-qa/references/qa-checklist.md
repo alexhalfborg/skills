@@ -99,9 +99,10 @@ against `design.md` tokens.
 
 | Check | Applies to | Rule | Severity if broken |
 |---|---|---|---|
+| An ad's own scene | paid statics with a locked `base`, and the `base` itself | Setting, framing, light and composition may differ from the locked still (`ad-distinctness.md` §4); that difference is **not** drift. The subjects, palette, motif and every `master_visual.constants` clause still hold, and the `base` is text-free. | FAIL (a fixed element changed, or baked text) |
 | Anti-drift constants | every visual derived from the anchor | Honours each `master_visual.constants` clause (e.g. subject stays as defined, no recolouring of a natural-coloured product, no letterboxing, anchor stays text-free). | FAIL |
 | Subject fidelity | statics, video frames | The recurring subject matches `master_visual.subjects[].definition` — not redrawn, not drifted (a character/product matches across assets). | FAIL (visible drift) / WARN (minor) |
-| Locked-still fidelity | `compose-lockup` output | The composed static preserves the locked still's subject, palette and composition; the headline was **added**, the image not **redrawn**. | FAIL if redrawn |
+| Locked-still fidelity | `compose-lockup` output | The composed static preserves the picture it was composed onto (the file in its log line's `refs`: the locked still, or a paid ad's own `base`): same subject, palette and composition; the headline was **added**, the image not **redrawn**. | FAIL if redrawn |
 | Typeface trace | applied text (lockups, page chrome) | The typeface reads as the brand display/body face from `design.md` `typography.fontStacks` (or an acceptable same-character substitute, which must be noted, not silent). | WARN |
 | Colour trace | applied text/graphics | Laid-on text and graphic colours trace to `design.md` `colors` hexes. | WARN |
 | Headline correctness | `compose-lockup` output | The headline is spelled exactly right, in the brand typeface character and an on-palette colour, legibly placed. | FAIL (misspelled/garbled) / WARN (placement) |
@@ -138,6 +139,7 @@ single expander could never run, and the reason QA is a campaign-level phase.
 | Cross-asset subject | The subject/character reads the same across statics, video and page (all bind to `master_visual.subjects`), not reinvented per asset. | WARN (also seen in Family 3) |
 | No internal contradiction | No two deliverables make incompatible promises (price, offer, timeline, audience). | FAIL |
 | Brief alignment | Nothing contradicts the `brief.md` objective, audience, or explicit out-of-scope list. | WARN |
+| Ads really differ | Within each funnel stage, `Read` the finished paid statics and the videos' first frames side by side, with their concept blocks. Any two **concepts** (different numbers) must pass `${CLAUDE_PLUGIN_ROOT}/schema/ad-distinctness.md` §2 on both sides: why they care, and what they see first. Lettered variants of one concept are meant to match, so skip them. Judge what is in the pictures, not what the comparison table claims. The fix names which of the two to replace and with what. | WARN, never FAIL: it is a judgement about results, not a rule being broken |
 
 ---
 

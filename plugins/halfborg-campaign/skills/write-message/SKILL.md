@@ -63,7 +63,9 @@ is the user's.
 > render one image of each *only so the user can choose*. The instant the user picks, `message.md`
 > records **exactly one** `master_visual` concept and **exactly one** locked still. Downstream
 > anti-drift is unchanged: every expander regenerates from one spec and binds to one rendered still.
-> This skill never ships multiple concepts.
+> This skill never ships multiple concepts. The one allowance is downstream: a **paid ad** may set the
+> same subject in its own scene, derived from the locked still, with everything in `constants` held
+> (`${CLAUDE_PLUGIN_ROOT}/schema/ad-distinctness.md` section 4). It is still this one concept.
 
 This is the load-bearing part. Once chosen, every image and video expander regenerates assets from
 this one spec plus the locked still, so if the spec is vague they will each interpret it differently
@@ -91,6 +93,9 @@ Each direction, and the final chosen one, is populated as the master_visual name
 - motif: the one recurring element that signals this campaign at a glance.
 - constants: what must not change across sizes, ratios, or formats. This is the anti-drift list. The
   anchor still is **text-free** (no baked headline, tagline, or logo) — that is itself a constant.
+  When the manifest has a `pipeline: ads` entry, write constants about **identity** (the product, the
+  person, the colours, the motif) and name the setting, light or layout only if the idea truly depends
+  on them: a constant that fixes the setting gives every ad the same picture.
 
 Ground it in the brand. Pull colours and fonts from `brands/<id>/design.md`, and products and assets
 from the pack, rather than inventing a look that fights the brand's identity.

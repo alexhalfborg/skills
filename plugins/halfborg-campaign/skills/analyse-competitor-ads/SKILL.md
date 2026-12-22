@@ -1,7 +1,7 @@
 ---
 name: analyse-competitor-ads
 description: >-
-  Distil competitors' paid-social ads into a campaign research artifact that informs creative direction. Manual-only and fully offline: it reads competitor ad material the user supplies (Meta Ad Library screenshots or exports, pasted ad copy, links, run-dates) and synthesises it — it does not fetch, scrape, or call any service itself. Use whenever the user wants to learn from competitors' running ads before building creative: "what are competitors running", "analyse these competitor ads", "competitor ad research", "what ad angles win in our category", "look at these Facebook ads and pull the patterns", "build a swipe-file analysis". Reads the active brand from campaign.brand in campaigns/<slug>/system/manifest.yaml, brands/<id>/pack.yaml (positioning, competitors, audience), and the competitor material the user provides; writes campaigns/<slug>/research/analyse-competitor-ads.md with (1) a traceable evidence table of the supplied ads and (2) distilled category layout / archetype priors in compose-lockup's archetype vocabulary, so compose-lockup's Layer-2 art direction can read and be biased by them. Labels "winning" / "top" as INFERRED from ad longevity and active-variant count — never as measured spend, impressions, or ROAS, which are structurally not obtainable for a competitor's commercial ads. Do NOT use to invent competitor ads or fabricate performance data (it only distils supplied material); to write the campaign brief (that is write-brief) or final ad copy (that is write-ad-creative); or for positioning / SEO competitor analysis (that is the researcher's marketing:competitive-brief / marketing:seo-audit).
+  Distil competitors' paid-social ads into a campaign research artifact that informs creative direction. Manual-only and fully offline: it reads competitor ad material the user supplies (Meta Ad Library screenshots or exports, pasted ad copy, links, run-dates) and synthesises it — it does not fetch, scrape, or call any service itself. Use whenever the user wants to learn from competitors' running ads before building creative: "what are competitors running", "analyse these competitor ads", "competitor ad research", "what ad angles win in our category", "look at these Facebook ads and pull the patterns", "build a swipe-file analysis". Reads the active brand from campaign.brand in campaigns/<slug>/system/manifest.yaml, brands/<id>/pack.yaml (positioning, competitors, audience), and the competitor material the user provides; writes campaigns/<slug>/research/analyse-competitor-ads.md with (1) a traceable evidence table of the supplied ads and (2) distilled category layout / archetype priors in compose-lockup's archetype vocabulary, so compose-lockup's Layer-2 art direction can read and be biased by them, and (3) the crowded angles to avoid repeating plus structures worth borrowing from unrelated categories, which write-ad-creative reads when planning concepts. Labels "winning" / "top" as INFERRED from ad longevity and active-variant count — never as measured spend, impressions, or ROAS, which are structurally not obtainable for a competitor's commercial ads. Do NOT use to invent competitor ads or fabricate performance data (it only distils supplied material); to write the campaign brief (that is write-brief) or final ad copy (that is write-ad-creative); or for positioning / SEO competitor analysis (that is the researcher's marketing:competitive-brief / marketing:seo-audit).
 ---
 
 # Competitor ads — distil supplied competitor creative into priors
@@ -9,7 +9,8 @@ description: >-
 Turn a pile of competitors' paid-social ads that the user has gathered into a tight research artifact:
 a traceable record of what those competitors are running, an **inferred** read of which ads are
 probably working, and — the point of the exercise — a distilled set of **layout / archetype priors**
-that `compose-lockup` reads to bias its art direction. It is the write-ad-creative counterpart to the
+that `compose-lockup` reads to bias its art direction, plus the **crowded angles** and **borrowed
+structures** that `write-ad-creative` reads when it plans concepts. It is the write-ad-creative counterpart to the
 `researcher` agent's positioning work (`marketing:competitive-brief`): that studies what competitors
 *say*; this studies what their ads *look like and how they are built*.
 
@@ -105,6 +106,25 @@ language of `compose-lockup`'s `references/art-direction.md` §B so its Layer 2 
 Keep it a short, opinionated set of priors, not a transcript. `compose-lockup` treats them as a soft
 bias; the campaign's locked composition and message still win.
 
+### What to steer away from, and what to borrow
+
+`write-ad-creative` reads these two when it plans concepts.
+
+- **Crowded angles.** For each inferred winner, write down the whole combination: who it is for, the
+  argument, the opening, the format. An ad that has run a long time is a proven idea **and** a place
+  that is already taken: people have seen it, and a close copy asks them to notice it again. Any one
+  part can be reused. The combination should not be. List the angles nobody in the supplied ads is
+  using as well, as openings rather than as proven ideas.
+- **Borrowed structures.** If the user supplied ads from an **unrelated** category, describe the
+  structure in a sentence with the product removed ("shows the last day before giving up, then the
+  first day after"), and what in this brand could fill it. If they supplied none, leave the section out
+  and offer it in the report: a few long-running ads they admire from a different kind of business
+  would give it something to work from. Never supply examples from memory.
+
+That a close copy competes head to head with the original is a common practitioner view, not
+something Meta documents (`${CLAUDE_PLUGIN_ROOT}/schema/ad-distinctness.md` section 7). Give the
+reason as "people have already seen it", never as a fact about the auction.
+
 ## 5. Write the artifact and report
 
 Write `campaigns/<slug>/research/analyse-competitor-ads.md` (a `research/` working file — permitted by
@@ -119,9 +139,9 @@ Shape:
 - Winner signal: INFERRED from ad longevity + active-variant count — no competitor spend/ROAS exists
 
 ## Evidence
-| Advertiser | Seen / run dates | Live variants | Format | Angle / hook | Source |
-|---|---|---|---|---|---|
-| ... | ... | ... | ... | ... | <link or _competitor-*.png> |
+| Advertiser | Category (same / unrelated) | Seen / run dates | Live variants | Format | Angle / hook | Source |
+|---|---|---|---|---|---|---|
+| ... | ... | ... | ... | ... | ... | <link or _competitor-*.png> |
 
 ## Inferred winners
 - <ad> — <why it reads as a likely performer: longevity + variants>. (Inference, not measured.)
@@ -131,6 +151,14 @@ Shape:
 - Headline patterns: <...>
 - Colour / contrast: <...>
 - Market whitespace: <conventions to match/break; gaps to exploit>
+
+## Crowded angles (for write-ad-creative)
+| Who runs it | For | Argument | Opening | Format | Why it reads as crowded |
+|---|---|---|---|---|---|
+- Open ground: <angles nobody in the supplied ads uses — unproven, not recommended by evidence>
+
+## Borrowed structures (for write-ad-creative; only from supplied ads in unrelated categories)
+- <structure, product removed> — <source ad> — <what could fill it here>
 
 ## Caveats
 - "Winning" is inferred from longevity + variants, not spend/ROAS.
@@ -144,7 +172,8 @@ a clause that "winning" here means an ad that has run a long time with many vari
 have spend figures for.
 
 **End on a next action** per section 6: the headline patterns feed straight into the campaign's
-statics from here on, so offer to put one to work.
+statics and the crowded angles into its ad ideas from here on, so offer to plan ads that take the
+open ground.
 
 ## House rules
 

@@ -72,6 +72,10 @@ conversation.
    manifest entry (`campaigns/<slug>/system/manifest.yaml`) for this deliverable's `id` if one exists,
    otherwise from how the user invoked the skill, otherwise default: a sensible ratio for the
    deliverable type (banner/static `1x1`, poster/build-landing-page `4x5` or `9x16`) and **N = 3-4**.
+   For a **paid ad id**, also read its block in `content/<pipeline-id>-concepts.md`: its `Scene`,
+   `Argument` and headline replace the campaign's default setting and tagline in the prompt, while the
+   subjects, palette, motif and `constants` stay as locked
+   (`${CLAUDE_PLUGIN_ROOT}/schema/ad-distinctness.md` section 4).
 
 There is no `visual-reference` / style-reference step. This skill never reads
 `brands/<id>/references/` or globs example images.
@@ -101,7 +105,8 @@ subject that does not exist yet, say so and point back to the still-image path
 Write **one** short prompt, reused across the batch. It must be deliberately light — a few sentences,
 not a spec:
 
-- The `master_visual.concept` left in the model's own creative hands.
+- The `master_visual.concept` left in the model's own creative hands. For a paid ad whose concept has
+  its own scene, name that scene too, in a sentence.
 - The brand **typeface** name and **colour** values from step 1, as palette and type guidance. Name
   two or three at most, each as a name plus a sigil-free hex — `deep plum (hex 7A1F3D)`, never
   `#7A1F3D`, because `#` opens a reference handle.

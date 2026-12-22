@@ -1,5 +1,29 @@
 # Changelog
 
+## 0.16.0
+
+**Genuinely different ads, not one ad reworded.** A new contract, `schema/ad-distinctness.md`, says
+when two paid-social ads are really two ads: a different reason to care **and** a different picture.
+New wording, colours or crops on the same picture are versions of one ad.
+
+- **Planning.** `write-ad-creative` compares its ideas in a table before writing copy and replaces
+  near-duplicates. The number in an ad id is now the idea (`EMU-R1`, `EMU-R2`) and the letter a
+  one-change test of it (`EMU-R1-a`). By default it plans up to three Reach ideas, one Trust and one
+  Sell, fewer when the weekly budget cannot support them. `write-brief` asks for that budget.
+- **A scene per ad.** A paid static can have its own picture, made by `prepare-reference-kit` (new
+  `base` role in `campaign-structure.md`) and used by `compose-lockup`. The product, people, palette,
+  signature element and locked constants stay fixed. Each scene is a render, approved like any other.
+  Campaigns made before this carry on using the main picture.
+- **Reading results.** `write-ad-creative` and the `analyst` agent work out why an ad is struggling
+  before suggesting anything: too little data, nobody stopped, clicks without sales, a tired ad, or
+  margins no ad can fix. A tired ad gets a new idea, not a reworded one.
+- **Competitors.** `analyse-competitor-ads` also lists crowded angles to avoid copying whole, and
+  structures worth borrowing from ads the user supplies from unrelated categories.
+- **QA.** `run-qa` warns, and never fails, when two ads in a stage are the same ad twice.
+
+The contract separates what Meta documents (creative diversity, creative fatigue, the learning phase;
+checked 2026-12-23) from practitioner opinion, which skills may not state as fact.
+
 ## 0.14.0
 
 **Pictures from the script's own sources, credited on screen.** When a talking-head script links to

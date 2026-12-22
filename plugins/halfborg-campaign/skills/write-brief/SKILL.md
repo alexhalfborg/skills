@@ -65,7 +65,10 @@ and success metric come first because everything hangs off them.
    which formats. Get this concrete: it becomes the deliverable manifest.
 7. **Timeline and key dates** — launch, end, any fixed dates (sale, event, seasonal window).
 8. **Budget and production constraints** — paid spend and production budget. These bound which
-   deliverables are feasible; a ten-asset plan on a tiny budget is a contradiction to catch.
+   deliverables are feasible; a ten-asset plan on a tiny budget is a contradiction to catch. If paid
+   ads are in the plan, get the ad spend **per week**, and what a sale or sign-up from ads has cost
+   them before if they know it: together they decide how many different ads the budget can support.
+   "I don't know" is a fine answer to the second; record it as unknown and never supply a figure.
 9. **Mandatories and no-gos** — if the pack lists them, echo them back and ask whether this
    campaign adds any (a promo's fine-print, a claim to avoid this time); do not re-derive the
    pack's rules, surface them and extend. If the pack lists none, do not assume there are none:
@@ -200,6 +203,7 @@ Deliverables: <human summary; machine list is in manifest.yaml>
 Mandatories (from pack): <echoed>
 No-gos: <echoed + campaign-specific>
 Budget / timeline limits: <from the interview>
+Paid ads: <weekly spend; past cost per result, or "unknown"> (only when the campaign runs ads)
 
 ## Risks and open assumptions
 <anything left unconfirmed in the interview, plus consistency risks caught in the grill beat>

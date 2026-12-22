@@ -135,8 +135,10 @@ Work the matrix in [references/qa-checklist.md](references/qa-checklist.md). In 
   Judge the **photo** against `master_visual` (subject, palette description, lighting, composition,
   `constants`) and the **applied layers** (lockup headline, graphics, page chrome) against `design.md`
   tokens — because a photographic key visual is deliberately not recoloured to brand hues, hex/typeface
-  checks apply to the applied text/graphics, not the photo pixels. Check `compose-lockup` output for
-  locked-still fidelity (added headline, not a redrawn image) and headline spelling. Confirm the
+  checks apply to the applied text/graphics, not the photo pixels. A paid ad may have its own scene
+  (role `base`): a different setting there is allowed, a changed product, person, palette or constant
+  is a FAIL (`${CLAUDE_PLUGIN_ROOT}/schema/ad-distinctness.md` section 4). Check `compose-lockup` output for
+  fidelity to the picture it was composed onto (added headline, not a redrawn image) and headline spelling. Confirm the
   `key-visual` anchor is **text-free**. For each `.mp4`: `ffprobe` (stream present, duration ≈ intended,
   width×height match the intended resolution/ratio, audio if requested), then `ffmpeg` extract 1+
   sample frames to the **scratchpad** and `Read` them (right subject, on-brand, not black/garbled).
@@ -153,7 +155,9 @@ Work the matrix in [references/qa-checklist.md](references/qa-checklist.md). In 
   (`ffprobe`, per `social-platforms.md`). Then `Read` each one as you would any shippable static.
 - **Family 4 — Message drift.** Every deliverable ladders up to the one key message; taglines are the
   chosen one (or a declared `tagline_variant`); the subject reads the same across assets; no two
-  deliverables make incompatible promises; nothing contradicts the brief.
+  deliverables make incompatible promises; nothing contradicts the brief. For paid ads, put each
+  stage's finished ads side by side and check that no two concepts are the same ad twice
+  (`${CLAUDE_PLUGIN_ROOT}/schema/ad-distinctness.md` section 2): always a WARN, never a FAIL.
 
 Give every artifact an explicit verdict — record PASS, not only failures. "Not checked" is never a
 silent PASS.

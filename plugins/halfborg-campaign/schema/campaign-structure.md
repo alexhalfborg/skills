@@ -96,6 +96,9 @@ log's `register` events are the sub-id registry.
   - `idea` — a `explore-visual-ideas` ideation variation
   - `ref` — an identity reference still (a `prepare-reference-kit` artifact) bound as a `#ImageN` reference
     and recorded in the consuming render's `refs` (section 4)
+  - `base` — a paid static's own text-free scene, derived from the locked master visual by
+    `prepare-reference-kit` and used by `compose-lockup` as the picture the headline is set on. Which
+    ads get one, and which picture an ad uses, is `ad-distinctness.md` section 4
   - `aroll` — recorded footage a person supplied (a talking-head take), copied in by
     `edit-talking-head`. The `-v<NN>` counts takes: a re-record is `v02`
   - `broll` — a cutaway laid over the A-roll: stock footage fetched by `edit-talking-head`, a stock
@@ -130,6 +133,7 @@ media/key-visual/key-visual-candidate-B-v01.png
 media/key-visual/key-visual-v02.png
 media/AD-T1-static/AD-T1-static-v01.png
 media/AD-T1-static/AD-T1-static-9x16-v01.png
+media/AD-T1-static/AD-T1-static-base-v01.png
 media/AD-R1-b/AD-R1-b-setup-guilt-receipts-v01.png
 media/AD-R1-b/AD-R1-b-ref-serum-bottle-v01.png
 media/AD-R1-b/AD-R1-b-clip2-v01.mp4
@@ -238,8 +242,9 @@ and no `prompt`:
 **Status model.** A file is born `candidate` (options awaiting a pick, ideation) or `iteration`
 (a working generation). Promotion is a `status` event: `locked` for anchors/reference inputs the
 campaign binds to, `final` for a shippable deliverable. Demotion: `superseded`, `rejected`. The
-current status of a file is its most recent log event; a new `locked` event for a deliverable
-implicitly supersedes the previous lock. **No `latest`/`final` file copies** — pointers in docs
+current status of a file is its most recent log event; a new `locked` event implicitly supersedes
+the previous lock of the **same logical artifact** (same deliverable, role, seq and ratio), so an ad
+can hold a locked `base` and several locked `ref` stills at once. **No `latest`/`final` file copies** — pointers in docs
 (e.g. `message.md` `master_visual.locked_still`) name the exact versioned path.
 
 **A published post.** Publishing is recorded twice, because it is two facts: one `publish` event for

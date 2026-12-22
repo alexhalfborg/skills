@@ -191,7 +191,7 @@
         },
         "angle_bank": {
           "type": "object",
-          "description": "Raw material for Reach variants. The ads pipeline permutes one trigger moment against one framing to generate each variant. Extend from real customer language over time.",
+          "description": "Raw material for ad concepts. The ads pipeline crosses one trigger moment with one framing to start each concept; schema/ad-distinctness.md decides whether two concepts are different enough. Extend from real customer language over time.",
           "properties": {
             "trigger_moments": {
               "type": "array",
