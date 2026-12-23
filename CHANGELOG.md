@@ -24,6 +24,28 @@ New wording, colours or crops on the same picture are versions of one ad.
 The contract separates what Meta documents (creative diversity, creative fatigue, the learning phase;
 checked 2026-12-23) from practitioner opinion, which skills may not state as fact.
 
+## 0.15.0
+
+**Nano Banana 3 for images, Muse Video 2 for video.** fal moved on from the models the engine named:
+Nano Banana 3 replaces Nano Banana 2, and Seedance 2.0, the old default for video, has left fal's
+catalogue.
+
+- **Images** all run on `google/nano-banana-3`, including headlines laid onto the key visual
+  (`compose-lockup`) and reference stills (`prepare-reference-kit`). It is billed by tokens, not per
+  picture, so `generate-image` and `compose-lockup` now price the exact request with `estimate_cost`.
+- **Video at 720p** defaults to `meta/muse-video-2`: one continuous take of up to 30 seconds, always
+  with sound, at about a sixth of Seedance's price per second.
+- **Video at 1080p or 4K** steps up to `bytedance/seedance-2.6`, as do silent clips and clips that need
+  reference videos, an end frame or cuts inside one generation. A new optional `hires_video_model` key
+  in `engine.yaml` changes that model. `write-video-ad-script` settles which one it is writing for
+  first.
+- **Prompt writing.** `write-generation-prompt` covers Nano Banana 3, Muse Video 2, Seedance 2.6,
+  Kling 4.0 and Gemini Omni Flash 1.2, and drops Sora, which fal has retired.
+
+**Upgrading an existing workspace:** `engine.yaml` overrides these defaults, so one written by an
+earlier version still names the old models. Update the model ids under `media:` to match
+`templates/engine.yaml`.
+
 ## 0.14.0
 
 **Pictures from the script's own sources, credited on screen.** When a talking-head script links to
